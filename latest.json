@@ -1,0 +1,10 @@
+{
+    "version":  "2.5.9",
+    "pubDate":  "2026-12-30T09:25:04Z",
+    "notes":  "界面焕新为简洁浅色卡片风格（6 项功能 2×3 同屏展示，免滚动条）。\n优化功能卡片文案与日志框细节；修复更新弹窗「立即更新」按钮样式引用问题。",
+    "size":  165376,
+    "sha256":  "fcb77247219312b894d3bc6a2444b8fd723a9ad76c76e1c793ddbf08cb1ee9e2",
+    "signature":  "Ve/uaMkcXyQ2CH6ichRav0B+U4CzSdKSR5duxLTnzZkua2MgcO3CREz6OfNJAt0zXu6iId8fWuXYTdN7j/sIWJfY9xpslx4uxwpK8uvHf7Iuqm+kW+ewUK89Ywh5Xu1650cD2DoTuOcdK//M1ePSHHZjpkBf/tUEXrYhLgpZ2ccYFKFzTcG+eg8czmYQLRX8LFUXsR4rnqTjeqILXWg9xBfx0ABGq0TAqTuICOsjx5HoWiOH01+C2QsgjcSkJFx557kVNEI3gG4V/VdbP62sEROsAGKelKE15a2lxFLzZojg+VsUsRcvQg5kmHi+iCjUiUO9JKc690toQFTj34EJtg==",
+    "url":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/download/v2.5.9/EasyLauncher-.exe",
+    "page":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/tag/v2.5.9"
+}

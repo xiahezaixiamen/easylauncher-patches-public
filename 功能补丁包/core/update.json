@@ -1,0 +1,16 @@
+{
+    "schemaVersion":  1,
+    "currentVersion":  "2.5.9",
+    "manifestUrls":  [
+                         "https://gitee.com/hxycjwdsdnb/easylauncher-ext-releases/raw/master/latest.json",
+                         "https://raw.githubusercontent.com/xiahezaixiamen/easylauncher-patches-public/main/latest.json"
+                     ],
+    "releasePageUrls":  [
+                            "https://gitee.com/hxycjwdsdnb/easylauncher-ext-releases/releases",
+                            "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases"
+                        ],
+    "timeoutMs":  4000,
+    "downloadTimeoutMs":  20000,
+    "maxBytes":  20971520,
+    "publicKeyXml":  "\u003cRSAKeyValue\u003e\u003cModulus\u003er+L4+gXQjNL70VxHlNrzZN3/SchGzBK/Kl2DZ8di/KwxofISOQAW/jAPSJKa/1IE4QveCGNSVkzF05EhkRj4OSTpY+YhC0TxfEsT27BIGkOvA+bmaYVpS5TuRP7wsdK0a1DdoANnLBuWDv/hF0qlfqWfLqZBEweVAeNeleubsgoPjcTEeXBvAyhyj3WW5BHmsTFKXqQg1pQ3MbaHGV2dr+oBnx7O9dx76NznEs/9Y4L/LSnSowfqT2UJ619HQQ1fIPAYHk9JQMX3aVgCtg1NSSXPAPSDkAMy5J9C1EViXm/Gtcub1BiD0e6+rLLRmTOmTevMrlgtQ1BS63/UJ1QoOQ==\u003c/Modulus\u003e\u003cExponent\u003eAQAB\u003c/Exponent\u003e\u003c/RSAKeyValue\u003e"
+}
