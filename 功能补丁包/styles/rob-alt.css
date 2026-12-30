@@ -1,0 +1,118 @@
+/* 押镖联动打劫小号：严格对齐 EasyLauncher 原生玻璃态（glass.css / ui-common.css / motion.css），适配浅色、深色、壁纸与自定义强调色。 */
+.rob-alt-field [hidden], .rob-alt-dialog [hidden] { display:none!important; }
+
+/* 押镖配置区行内小号控件（对齐 .glass .game select） */
+.rob-alt-control {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+  min-width:0; min-height:36px; padding:4px 6px 4px 11px;
+  border:1px solid var(--rim,var(--btnBorder)); border-radius:13px;
+  background:var(--pill,var(--bg1)); box-shadow:var(--bevel,none); color:var(--ink,var(--text));
+}
+.rob-alt-current { display:flex; align-items:center; gap:7px; min-width:0; flex:1; }
+.rob-alt-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; background:var(--quiet,var(--sub)); opacity:.45; }
+.rob-alt-control.is-bound .rob-alt-dot { background:var(--online,#20c875); opacity:1; }
+.rob-alt-name { font-weight:600; font-size:12px; color:var(--ink,var(--text)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:160px; }
+.rob-alt-meta { font-size:11px; color:var(--quiet,var(--sub)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rob-alt-empty-label { font-size:12px; color:var(--quiet,var(--sub)); }
+.rob-alt-actions { display:flex; align-items:center; gap:5px; flex-shrink:0; }
+
+.rob-alt-btn {
+  padding:4px 11px; border:1px solid var(--rim,var(--btnBorder)); border-radius:18px;
+  background:var(--pill,var(--btnBg)); box-shadow:var(--bevel,none); color:var(--ink,var(--text));
+  font:12px 'Microsoft YaHei',sans-serif; line-height:1.4; cursor:pointer; white-space:nowrap;
+}
+.rob-alt-btn:hover:not(:disabled) { background:var(--edge,var(--btnHover)); border-color:var(--rim,var(--btnBorder)); }
+.rob-alt-btn:disabled { opacity:.45; cursor:default; }
+.glass .game .daily-page .rob-alt-btn-primary,
+.rob-alt-btn-primary {
+  background:var(--accent)!important; border-color:transparent!important; color:var(--on-accent,#fff)!important;
+  border-radius:18px!important; box-shadow:var(--bevel,none)!important;
+}
+.glass .game .daily-page .rob-alt-btn-primary:hover:not(:disabled),
+.rob-alt-btn-primary:hover:not(:disabled) {
+  background:var(--accent-hover,var(--accent))!important; color:var(--on-accent,#fff)!important;
+}
+.glass .game .daily-page .rob-alt-btn-ghost,
+.rob-alt-btn-ghost {
+  background:transparent!important; border-color:transparent!important; box-shadow:none!important;
+  color:var(--quiet,var(--sub))!important; padding:4px 8px;
+}
+.glass .game .daily-page .rob-alt-btn-ghost:hover:not(:disabled),
+.rob-alt-btn-ghost:hover:not(:disabled) {
+  background:rgba(211,75,75,.12)!important; color:#d34b4b!important;
+}
+:root[data-theme=dark] .glass .game .daily-page .rob-alt-btn-ghost:hover:not(:disabled),
+:root[data-theme=dark] .rob-alt-btn-ghost:hover:not(:disabled) {
+  background:rgba(255,147,147,.14)!important; color:#ff9393!important;
+}
+
+/* 绑定打劫小号弹窗（沿用原生 .daily-info-dialog 浮层玻璃态与圆形关闭钮） */
+.daily-info-dialog.rob-alt-dialog { width:496px; max-width:100%; padding:22px; }
+.daily-info-dialog.rob-alt-dialog header { align-items:flex-start; margin-bottom:14px; }
+.rob-alt-title-wrap { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.daily-info-dialog.rob-alt-dialog header h3 { font-size:16px; font-weight:600; color:var(--ink,var(--text)); line-height:1.35; }
+.rob-alt-main-pill { font-size:12px; color:var(--quiet,var(--sub)); line-height:1.45; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.daily-info-dialog.rob-alt-dialog .rob-alt-tip {
+  margin:0 0 14px; padding:10px 13px; border:1px solid var(--rim,var(--border)); border-radius:13px;
+  background:var(--well,var(--bg2)); color:var(--quiet,var(--sub)); font-size:12px; line-height:1.65; white-space:normal;
+}
+.rob-alt-list {
+  display:flex; flex-direction:column; gap:8px; max-height:280px; overflow:auto;
+  padding:10px; border:1px solid var(--rim,var(--border)); border-radius:15px; background:var(--well,var(--bg2));
+}
+.rob-alt-placeholder {
+  padding:24px 14px; text-align:center; border:1px dashed var(--rim,var(--border)); border-radius:12px;
+  color:var(--quiet,var(--sub)); font-size:12px; line-height:1.75; background:transparent;
+}
+
+/* 候选标签卡片（对齐原生 .daily-row / .account-sidebar-item） */
+.glass .game .daily-page .rob-alt-dialog button.rob-alt-card,
+.rob-alt-dialog button.rob-alt-card {
+  width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:11px 13px; border:1px solid var(--edge,var(--border))!important; border-radius:13px!important;
+  background:var(--pill,var(--bg1))!important; box-shadow:var(--bevel,none)!important;
+  color:var(--ink,var(--text)); font:13px 'Microsoft YaHei',sans-serif; text-align:left; cursor:pointer;
+}
+.glass .game .daily-page .rob-alt-dialog button.rob-alt-card:hover:not(:disabled),
+.rob-alt-dialog button.rob-alt-card:hover:not(:disabled) {
+  background:var(--edge,var(--btnHover))!important; border-color:var(--accent)!important;
+}
+.glass .game .daily-page .rob-alt-dialog button.rob-alt-card.is-current,
+.rob-alt-dialog button.rob-alt-card.is-current {
+  border-color:var(--accent)!important; box-shadow:inset 3px 0 var(--accent),var(--bevel,none)!important;
+}
+.glass .game .daily-page .rob-alt-dialog button.rob-alt-card:disabled,
+.rob-alt-dialog button.rob-alt-card:disabled { opacity:.5; cursor:not-allowed; }
+
+.rob-alt-card-info { display:flex; flex-direction:column; gap:3px; min-width:0; flex:1; }
+.rob-alt-card-top { display:flex; align-items:center; gap:7px; min-width:0; flex-wrap:wrap; }
+.rob-alt-card-name { font-size:13px; font-weight:600; color:var(--ink,var(--text)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:210px; }
+.rob-alt-zone {
+  font-size:11px; color:var(--quiet,var(--sub)); padding:1px 7px; border-radius:999px;
+  border:1px solid var(--rim,var(--border)); background:var(--well,var(--bg2)); font-variant-numeric:tabular-nums;
+}
+.rob-alt-card-sub { font-size:12px; color:var(--quiet,var(--sub)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.rob-alt-badge {
+  flex-shrink:0; font-size:11px; font-weight:500; padding:3px 10px; border-radius:999px;
+  border:1px solid transparent; white-space:nowrap;
+}
+.rob-alt-badge.is-ready { color:#26844c; background:rgba(38,132,76,.12); border-color:rgba(38,132,76,.22); }
+:root[data-theme=dark] .rob-alt-badge.is-ready { color:#77dba0; background:rgba(119,219,160,.16); border-color:rgba(119,219,160,.28); }
+.rob-alt-badge.is-current { color:var(--on-accent,#fff); background:var(--accent); border-color:transparent; }
+.rob-alt-badge.is-busy { color:#b86e00; background:rgba(217,130,0,.12); border-color:rgba(217,130,0,.24); }
+:root[data-theme=dark] .rob-alt-badge.is-busy { color:#f5b841; background:rgba(245,184,65,.16); border-color:rgba(245,184,65,.3); }
+.rob-alt-badge.is-blocked { color:var(--quiet,var(--sub)); background:var(--well,var(--bg2)); border-color:var(--rim,var(--border)); }
+
+.daily-info-dialog.rob-alt-dialog .rob-alt-err { margin:10px 0 0; font-size:12px; line-height:1.5; color:#d34b4b; }
+:root[data-theme=dark] .daily-info-dialog.rob-alt-dialog .rob-alt-err { color:#ff9393; }
+
+.daily-info-dialog.rob-alt-dialog .rob-alt-footer { align-items:center; justify-content:space-between; margin-top:16px; padding-top:12px; border-top:1px solid var(--rim,var(--border)); }
+.rob-alt-count { font-size:12px; color:var(--quiet,var(--sub)); }
+.rob-alt-footer-btns { display:flex; align-items:center; gap:8px; }
+.daily-info-dialog.rob-alt-dialog .rob-alt-footer-btns button {
+  padding:7px 14px; border:1px solid var(--rim,var(--btnBorder)); border-radius:18px;
+  background:var(--pill,var(--btnBg)); box-shadow:var(--bevel,none); color:var(--ink,var(--text));
+  font:13px 'Microsoft YaHei',sans-serif; cursor:pointer;
+}
+.daily-info-dialog.rob-alt-dialog .rob-alt-footer-btns button:hover:not(:disabled) { background:var(--edge,var(--btnHover)); }
