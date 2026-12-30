@@ -3,7 +3,7 @@
 module.exports = {
   id: 'escort-speed',
   name: '押镖倍速',
-  desc: '押镖时按配置自动切换倍速，进入打劫恢复 1x，结束后还原',
+  desc: '押镖自动调速，打劫恢复 1x 后还原',
   markerFile: 'src/main/escort-speed.js',
   shared: [],
   files: [

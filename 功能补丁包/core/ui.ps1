@@ -42,8 +42,8 @@ $UpdaterPs1 = Join-Path $CoreDir 'updater.ps1'
 $UpdateCfgPath = Join-Path $CoreDir 'update.json'
 
 $script:UpdaterConfig = $null
-$script:LocalVersion = '2.5.9'
-$script:DisplayVersion = '2.5.9'
+$script:LocalVersion = '2.5.10'
+$script:DisplayVersion = '2.5.10'
 $script:LatestUpdate = $null
 $script:UpdateCheckRunning = $false
 $script:UpdatePs = $null
@@ -1012,7 +1012,7 @@ function Render-Features($features, $checkedIds) {
       # Minimal rounded checkbox
       $cbSize = SF 18
       $cbX = SF 14
-      $cbY = SF 13
+      $cbY = ($sender.Height - $cbSize) / 2.0
       $cbRect = New-Object System.Drawing.RectangleF($cbX, $cbY, $cbSize, $cbSize)
       $cbPath = New-RoundPath $cbRect (SF 5)
       if ($st.Checked) {
@@ -1049,12 +1049,13 @@ function Render-Features($features, $checkedIds) {
       $g.DrawString($st.Name, $fName, $bName, $nRect, $sfN)
       $fName.Dispose(); $bName.Dispose(); $sfN.Dispose()
 
-      # Concise 2-line wrapped description
-      $fDesc = New-Object System.Drawing.Font('Microsoft YaHei UI', 7.8)
+      # Concise single-line description
+      $fDesc = New-Object System.Drawing.Font('Microsoft YaHei UI', 8.0)
       $bDesc = New-Object System.Drawing.SolidBrush($C_TextSub)
       $sfD = New-Object System.Drawing.StringFormat
       $sfD.Trimming = [System.Drawing.StringTrimming]::EllipsisCharacter
-      $dRect = New-Object System.Drawing.RectangleF($textX, (SF 33), $textW, (SF 28))
+      $sfD.FormatFlags = [System.Drawing.StringFormatFlags]::NoWrap
+      $dRect = New-Object System.Drawing.RectangleF($textX, (SF 35), $textW, (SF 20))
       $g.DrawString($st.Desc, $fDesc, $bDesc, $dRect, $sfD)
       $fDesc.Dispose(); $bDesc.Dispose(); $sfD.Dispose()
     })

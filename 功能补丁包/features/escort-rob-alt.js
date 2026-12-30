@@ -5,7 +5,7 @@ const path = require('path');
 module.exports = {
   id: 'escort-rob-alt',
   name: '押镖联动打劫小号',
-  desc: '免费 SS 后联动小号押 SS/S 镖，并免费打劫 1 次',
+  desc: '联动小号押 SS/S 镖并免费打劫',
   markerFile: 'src/main/escort-rob-alt.js',
   shared: [],
   files: [

@@ -324,7 +324,7 @@ function patchEscortAbc(buf) {
 module.exports = {
   id: 'escort-ss',
   name: '押镖三 SS',
-  desc: '免费 2 次 SS 后，第 3 次用许可证或元宝继续押 SS',
+  desc: '第 3 次用许可证或元宝继续押 SS',
   markerFile: null,
   detect(asar, asarPath) {
     try {

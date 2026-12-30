@@ -3,7 +3,7 @@
 module.exports = {
   id: 'blackmarket-map',
   name: '黑市自动购买铜币藏宝图',
-  desc: '药水下方新增独立勾选框：仅买黑市铜币藏宝图，按角色记忆',
+  desc: '黑市仅买铜币藏宝图，独立开关记忆',
   markerFile: 'src/main/blackmarket-map.js',
   shared: [],
   files: [

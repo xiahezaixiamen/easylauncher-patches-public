@@ -5,7 +5,7 @@ const path = require('path');
 module.exports = {
   id: 'schedules',
   name: '定时任务',
-  desc: '本页日常定时 + 定时刷新（间隔/多时刻）+ 倍速区间定时（纯 JS，配置存 data/）',
+  desc: '日常定时、定时刷新与倍速区间定时',
   markerFile: 'src/main/daily-scheduler.js',
   shared: ['notification'],
   files: [

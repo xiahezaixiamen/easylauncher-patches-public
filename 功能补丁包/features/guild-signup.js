@@ -3,7 +3,7 @@
 module.exports = {
   id: 'guild-signup',
   name: '忍战报名与通灵预约',
-  desc: '自动报名忍战（周一～三 19:30）与预约通灵（周二/五 18:00）',
+  desc: '自动报名忍战、预约通灵抓捕',
   markerFile: 'src/main/guild-signup.js',
   shared: [],
   files: [
