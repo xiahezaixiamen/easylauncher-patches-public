@@ -3,7 +3,7 @@
 module.exports = {
   id: 'blackmarket-map',
   name: '黑市自动购买铜币藏宝图',
-  desc: '药水下方新增独立勾选框：仅买黑市铜币藏宝图，按角色记忆并记录日志',
+  desc: '药水下方新增独立勾选框：仅买黑市铜币藏宝图，按角色记忆',
   markerFile: 'src/main/blackmarket-map.js',
   shared: [],
   files: [
@@ -35,45 +35,6 @@ module.exports = {
               "function patchRankingStore(bytes) {\n  return patchCode(bytes,'ranking-store');\n}",
               "function patchRankingStore(bytes) {\n  return patchRankingStoreWithMap(bytes);\n}",
               'rs-map-patch'
-            ),
-          },
-        ],
-      },
-      {
-        file: 'src/main/merchant-purchase-log.js',
-        hunks: [
-          {
-            id: 'mpl-map-import',
-            desc: '导入铜币藏宝图日志格式化工具',
-            check: t => t.includes("require('./blackmarket-map')"),
-            apply: t => replaceOnce(
-              t,
-              "const { gameLocation, normalizeUin } = require('./credentials');",
-              "const { gameLocation, normalizeUin } = require('./credentials');\nconst { formatMerchantPurchaseLine } = require('./blackmarket-map');",
-              'mpl-map-import'
-            ),
-          },
-          {
-            id: 'mpl-map-format',
-            desc: '支持记录黑市铜币藏宝图购买流水（铜币单位与藏宝图名称）',
-            check: t => t.includes('formatMerchantPurchaseLine('),
-            apply: t => replaceOnce(
-              t,
-              [
-                '    const potion = potions.get(receipt.itemId);',
-                '    if (!qq || !zone || !store || !potion || !positiveInteger(receipt.count) || !positiveInteger(receipt.coupons)) return;',
-                '',
-                '    const file = path.join(directory, `${qq}-${zone}区.log`);',
-                '    const line = `${timestamp.format(new Date())}\\t${store}\\t${receipt.coupons} 点券\\t${potion} ×${receipt.count}\\n`;',
-              ].join('\n'),
-              [
-                '    if (!qq || !zone || !store) return;',
-                '    const line = formatMerchantPurchaseLine(timestamp.format(new Date()), store, receipt);',
-                '    if (!line) return;',
-                '',
-                '    const file = path.join(directory, `${qq}-${zone}区.log`);',
-              ].join('\n'),
-              'mpl-map-format'
             ),
           },
         ],
@@ -352,7 +313,7 @@ module.exports = {
             apply: t => replaceOnce(
               t,
               '点券余额不足时跳过。购买成功后，记录保存在 data 里的黑市行脚自动购买记录文件夹。',
-              '点券余额不足时跳过。黑市面板下方另提供独立勾选框用于自动购买仅消耗铜币的黑市藏宝图（不消耗点券/元宝）。购买成功后，记录保存在 data 里的黑市行脚自动购买记录文件夹。',
+              '点券余额不足时跳过。购买成功后，药水记录保存在 data 里的黑市行脚自动购买记录文件夹。黑市面板下方另提供独立勾选框用于自动购买仅消耗铜币的黑市藏宝图（不消耗点券/元宝，不写购买记录）。',
               'sh-map-help'
             ),
           },
