@@ -1,10 +1,10 @@
 {
-    "version":  "2.5.11",
-    "pubDate":  "2026-12-31T02:02:48Z",
-    "notes":  "1. 新增「托管前切换编队」独立模块：在「完成后进入游戏托管」旁新增编队选择（未勾托管灰显禁用），切队失败记日志后继续进托管，支持模板复制。\n2. 安装器主界面扩展为 2x4 网格，7 项功能同屏展示免滚动。",
+    "version":  "2.5.12",
+    "pubDate":  "2026-12-31T02:10:45Z",
+    "notes":  "优化补丁工具界面：移除目录栏下方的长条已启用文字，改为每张功能卡片右上角独立显示「已启用 / 未启用」状态小标签，界面更紧凑清晰。",
     "size":  165888,
-    "sha256":  "d72bc533dc3119a17e4b958782023fa27cbf9b564c17965de7b49166e9b430e6",
-    "signature":  "kB5HMXv714K6iKhAj+aM03pidMEYyvyS5R40m4isyRIlFK32mgz/vO9pcL66J9I4odzz/CheReMHd0MnJKimsloTz0T2ssh9+G2sfNM9idyD5xDx5mhIqwq4bw32z5ElL9OoCJa1BKtCk/Q4XUMi0c8FgC3c40/W8iX1/+RdM3e5563qieS3hl5qsKF1NnSyAjsZFBIeiCy4x9Ga2RzyMudSSzkBX7k5GTo8GRsckA6gKN897rwop7RhVJBoqr6lML1bWV6k+2IXdkIwuZQhvvYXqMdcgdD549PHL1pkFyVmak66YP4cWO6ChTuOPgyZmQSYEeVuC3ZpkdZw8t7UbQ==",
-    "url":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/download/v2.5.11/EasyLauncher-.exe",
-    "page":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/tag/v2.5.11"
+    "sha256":  "95ff5c007d77f6b0ff8d5a3a59b65266ccb0a61d2fdc06bbe34441180b85fe39",
+    "signature":  "cr7P8TCkzNKAw+vG8rcYM6FmOLh//a0vhewkPUUsCo2XpdEkWyKVbkbOOItA0/apMUCQfqk+3q4HSkXf91Lrt7QsA3eBMR3aF6b3D5WD6u51WzIC8t1QnPgfBivTm2IwDtK0ujqDeb5WpczmFAufanoccfA5QmCOle9LyYyjrpwzmkC1bPEwFQJ5FGu3vjjcGnhw8fI9i3FgHcmbUcJ7gy/sAfPi6R54pLN4kVci3cwOwWZv6C3XyoIKHgIuZ0OoI3I2FPtgE81xunlj/AtM7/fxYXmLZbs1mX6Xy4/xQ8Grm+8BNFyf8qnknTvnp7BWaeyUHFbTvbp48H8cv7Ty8A==",
+    "url":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/download/v2.5.12/EasyLauncher-.exe",
+    "page":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/tag/v2.5.12"
 }

@@ -42,8 +42,8 @@ $UpdaterPs1 = Join-Path $CoreDir 'updater.ps1'
 $UpdateCfgPath = Join-Path $CoreDir 'update.json'
 
 $script:UpdaterConfig = $null
-$script:LocalVersion = '2.5.11'
-$script:DisplayVersion = '2.5.11'
+$script:LocalVersion = '2.5.12'
+$script:DisplayVersion = '2.5.12'
 $script:LatestUpdate = $null
 $script:UpdateCheckRunning = $false
 $script:UpdatePs = $null
@@ -289,11 +289,11 @@ $styleNeutral = @{
   FontStyle      = [System.Drawing.FontStyle]::Regular
 }
 
-# ===== Main Form (640 x 642 logical px; up to 8 features visible in a 2x4 grid) =====
+# ===== Main Form (640 x 622 logical px; up to 8 features visible in a 2x4 grid) =====
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'EasyLauncher 功能补丁'
 $form.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::None
-$form.ClientSize = New-Object System.Drawing.Size((S 640), (S 642))
+$form.ClientSize = New-Object System.Drawing.Size((S 640), (S 622))
 $form.StartPosition = 'CenterScreen'
 $form.FormBorderStyle = 'FixedDialog'
 $form.MaximizeBox = $false
@@ -423,20 +423,10 @@ $cardDir.Controls.Add($btnBrowse)
 $btnRefresh = New-ModernButton '刷新' 534 7 58 30 $styleSubBtn
 $cardDir.Controls.Add($btnRefresh)
 
-$lblStatusDetail = New-Object System.Windows.Forms.Label
-$lblStatusDetail.Text = '正在检测启动器目录...'
-$lblStatusDetail.Location = New-Object System.Drawing.Point((S 22), (S 129))
-$lblStatusDetail.Size = New-Object System.Drawing.Size((S 596), (S 18))
-$lblStatusDetail.TextAlign = 'MiddleLeft'
-$lblStatusDetail.Font = New-Object System.Drawing.Font('Microsoft YaHei UI', 8.0)
-$lblStatusDetail.ForeColor = $C_TextSub
-$lblStatusDetail.BackColor = $C_PageBg
-$form.Controls.Add($lblStatusDetail)
-
 # ===== Feature Grid Section (2 x 4 cards, zero scrolling up to 8 features) =====
 $lblFeatHeader = New-Object System.Windows.Forms.Label
 $lblFeatHeader.Text = '扩展功能'
-$lblFeatHeader.Location = New-Object System.Drawing.Point((S 22), (S 155))
+$lblFeatHeader.Location = New-Object System.Drawing.Point((S 22), (S 136))
 $lblFeatHeader.Size = New-Object System.Drawing.Size((S 120), (S 20))
 $lblFeatHeader.TextAlign = 'MiddleLeft'
 $lblFeatHeader.Font = New-Object System.Drawing.Font('Microsoft YaHei UI', 9.0, [System.Drawing.FontStyle]::Bold)
@@ -446,7 +436,7 @@ $form.Controls.Add($lblFeatHeader)
 
 $lblFeatCount = New-Object System.Windows.Forms.Label
 $lblFeatCount.Text = ''
-$lblFeatCount.Location = New-Object System.Drawing.Point((S 420), (S 155))
+$lblFeatCount.Location = New-Object System.Drawing.Point((S 420), (S 136))
 $lblFeatCount.Size = New-Object System.Drawing.Size((S 198), (S 20))
 $lblFeatCount.TextAlign = 'MiddleRight'
 $lblFeatCount.Font = New-Object System.Drawing.Font('Microsoft YaHei UI', 8.2)
@@ -455,7 +445,7 @@ $lblFeatCount.BackColor = $C_PageBg
 $form.Controls.Add($lblFeatCount)
 
 $pnlFeatures = New-Object System.Windows.Forms.Panel
-$pnlFeatures.Location = New-Object System.Drawing.Point((S 20), (S 179))
+$pnlFeatures.Location = New-Object System.Drawing.Point((S 20), (S 160))
 $pnlFeatures.Size = New-Object System.Drawing.Size((S 600), (S 298))
 $pnlFeatures.AutoScroll = $false
 $pnlFeatures.BackColor = $C_PageBg
@@ -463,20 +453,20 @@ Enable-DoubleBuffer $pnlFeatures
 $form.Controls.Add($pnlFeatures)
 
 # ===== Action Buttons =====
-$btnApply = New-ModernButton '应用所选功能' 20 488 152 38 $stylePrimary
+$btnApply = New-ModernButton '应用所选功能' 20 469 152 38 $stylePrimary
 $form.Controls.Add($btnApply)
 
-$btnRestore = New-ModernButton '还原原版' 182 488 104 38 $styleGhostDanger
+$btnRestore = New-ModernButton '还原原版' 182 469 104 38 $styleGhostDanger
 $form.Controls.Add($btnRestore)
 
-$btnClose = New-ModernButton '关闭' 540 488 80 38 $styleNeutral
+$btnClose = New-ModernButton '关闭' 540 469 80 38 $styleNeutral
 $btnClose.Add_Click({ $form.Close() })
 $form.Controls.Add($btnClose)
 
 # ===== Compact Light Log Box =====
 $lblLogTitle = New-Object System.Windows.Forms.Label
 $lblLogTitle.Text = '运行日志'
-$lblLogTitle.Location = New-Object System.Drawing.Point((S 22), (S 536))
+$lblLogTitle.Location = New-Object System.Drawing.Point((S 22), (S 517))
 $lblLogTitle.Size = New-Object System.Drawing.Size((S 80), (S 18))
 $lblLogTitle.TextAlign = 'MiddleLeft'
 $lblLogTitle.Font = New-Object System.Drawing.Font('Microsoft YaHei UI', 8.1, [System.Drawing.FontStyle]::Bold)
@@ -486,7 +476,7 @@ $form.Controls.Add($lblLogTitle)
 
 $lblUpdateNote = New-Object System.Windows.Forms.Label
 $lblUpdateNote.Text = '启动器更新有一定几率导致安装失败，请耐心等待更新'
-$lblUpdateNote.Location = New-Object System.Drawing.Point((S 120), (S 536))
+$lblUpdateNote.Location = New-Object System.Drawing.Point((S 120), (S 517))
 $lblUpdateNote.Size = New-Object System.Drawing.Size((S 498), (S 18))
 $lblUpdateNote.TextAlign = 'MiddleRight'
 $lblUpdateNote.Font = New-Object System.Drawing.Font('Microsoft YaHei UI', 7.8)
@@ -495,7 +485,7 @@ $lblUpdateNote.BackColor = $C_PageBg
 $form.Controls.Add($lblUpdateNote)
 
 $cardLog = New-Object System.Windows.Forms.Panel
-$cardLog.Location = New-Object System.Drawing.Point((S 20), (S 556))
+$cardLog.Location = New-Object System.Drawing.Point((S 20), (S 537))
 $cardLog.Size = New-Object System.Drawing.Size((S 600), (S 48))
 $cardLog.BackColor = $C_LogBg
 Enable-DoubleBuffer $cardLog
@@ -528,7 +518,7 @@ $cardLog.Controls.Add($txtLog)
 # ===== Minimal Footer =====
 $lblHint = New-Object System.Windows.Forms.Label
 $lblHint.Text = '制作者：陈十一 · 仅改动 app.asar · 自动备份原版'
-$lblHint.Location = New-Object System.Drawing.Point((S 22), (S 612))
+$lblHint.Location = New-Object System.Drawing.Point((S 22), (S 593))
 $lblHint.Size = New-Object System.Drawing.Size((S 370), (S 20))
 $lblHint.TextAlign = 'MiddleLeft'
 $lblHint.ForeColor = $C_TextMuted
@@ -538,7 +528,7 @@ $form.Controls.Add($lblHint)
 
 $lnkUpdate = New-Object System.Windows.Forms.LinkLabel
 $lnkUpdate.Text = '检查更新'
-$lnkUpdate.Location = New-Object System.Drawing.Point((S 414), (S 612))
+$lnkUpdate.Location = New-Object System.Drawing.Point((S 414), (S 593))
 $lnkUpdate.Size = New-Object System.Drawing.Size((S 122), (S 20))
 $lnkUpdate.TextAlign = 'MiddleRight'
 $lnkUpdate.LinkColor = $C_Accent
@@ -551,7 +541,7 @@ $form.Controls.Add($lnkUpdate)
 
 $lnkReadme = New-Object System.Windows.Forms.LinkLabel
 $lnkReadme.Text = '使用说明'
-$lnkReadme.Location = New-Object System.Drawing.Point((S 544), (S 612))
+$lnkReadme.Location = New-Object System.Drawing.Point((S 544), (S 593))
 $lnkReadme.Size = New-Object System.Drawing.Size((S 74), (S 20))
 $lnkReadme.TextAlign = 'MiddleRight'
 $lnkReadme.LinkColor = $C_TextSub
@@ -938,10 +928,11 @@ function Set-Busy([bool]$busy) {
   $form.Refresh()
 }
 
-function Render-Features($features, $checkedIds) {
+function Render-Features($features, $checkedIds, $installedIds) {
   $pnlFeatures.Controls.Clear()
   $script:FeatureCards = [ordered]@{}
   $list = @($features)
+  $installed = @($installedIds)
   $needsScroll = ($list.Count -gt 8)
   $pnlFeatures.AutoScroll = $needsScroll
   $totalW = if ($needsScroll) { 580 } else { 600 }
@@ -957,6 +948,7 @@ function Render-Features($features, $checkedIds) {
     $x = $col * ($cardW + (S $gapX))
     $y = $row * ($cardH + (S $gapY))
     $isChecked = ($checkedIds -contains $f.id)
+    $isInstalled = ($installed -contains $f.id)
 
     $card = New-Object System.Windows.Forms.Panel
     $card.Location = New-Object System.Drawing.Point($x, $y)
@@ -965,12 +957,13 @@ function Render-Features($features, $checkedIds) {
     Enable-DoubleBuffer $card
 
     $state = @{
-      Id      = $f.id
-      Name    = $f.name
-      Desc    = $f.desc
-      Checked = $isChecked
-      Hover   = $false
-      Panel   = $card
+      Id        = $f.id
+      Name      = $f.name
+      Desc      = $f.desc
+      Checked   = $isChecked
+      Installed = $isInstalled
+      Hover     = $false
+      Panel     = $card
     }
     $card.Tag = $state
     $script:FeatureCards[$f.id] = $state
@@ -1037,15 +1030,39 @@ function Render-Features($features, $checkedIds) {
       }
       $cbPath.Dispose()
 
-      # Title
+      # Status pill badge (top-right: 已启用 / 未启用)
+      $pillText = if ($st.Installed) { '已启用' } else { '未启用' }
+      $pillBg   = if ($st.Installed) { [System.Drawing.Color]::FromArgb(209, 250, 229) } elseif ($st.Checked) { [System.Drawing.Color]::FromArgb(226, 232, 240) } else { [System.Drawing.Color]::FromArgb(243, 244, 246) }
+      $pillFg   = if ($st.Installed) { [System.Drawing.Color]::FromArgb(4, 120, 87) } else { [System.Drawing.Color]::FromArgb(107, 114, 128) }
+      $pillW = SF 46
+      $pillH = SF 18
+      $pillX = $sender.Width - $pillW - (SF 10)
+      $pillY = SF 11
+      $pillRect = New-Object System.Drawing.RectangleF($pillX, $pillY, $pillW, $pillH)
+      $pillPath = New-RoundPath $pillRect (SF 9)
+      $pillBrush = New-Object System.Drawing.SolidBrush($pillBg)
+      $g.FillPath($pillBrush, $pillPath)
+      $pillBrush.Dispose(); $pillPath.Dispose()
+
+      $fPill = New-Object System.Drawing.Font('Microsoft YaHei UI', 7.3, $(if ($st.Installed) { [System.Drawing.FontStyle]::Bold } else { [System.Drawing.FontStyle]::Regular }))
+      $bPill = New-Object System.Drawing.SolidBrush($pillFg)
+      $sfP = New-Object System.Drawing.StringFormat
+      $sfP.Alignment = [System.Drawing.StringAlignment]::Center
+      $sfP.LineAlignment = [System.Drawing.StringAlignment]::Center
+      $sfP.FormatFlags = [System.Drawing.StringFormatFlags]::NoWrap
+      $g.DrawString($pillText, $fPill, $bPill, $pillRect, $sfP)
+      $fPill.Dispose(); $bPill.Dispose(); $sfP.Dispose()
+
+      # Title (stops before status pill)
       $textX = SF 42
-      $textW = $sender.Width - $textX - (SF 12)
+      $titleW = $pillX - $textX - (SF 6)
+      $textW = $sender.Width - $textX - (SF 10)
       $fName = New-Object System.Drawing.Font('Microsoft YaHei UI', 9.2, [System.Drawing.FontStyle]::Bold)
       $bName = New-Object System.Drawing.SolidBrush($C_TextMain)
       $sfN = New-Object System.Drawing.StringFormat
       $sfN.Trimming = [System.Drawing.StringTrimming]::EllipsisCharacter
       $sfN.FormatFlags = [System.Drawing.StringFormatFlags]::NoWrap
-      $nRect = New-Object System.Drawing.RectangleF($textX, (SF 11), $textW, (SF 20))
+      $nRect = New-Object System.Drawing.RectangleF($textX, (SF 11), $titleW, (SF 20))
       $g.DrawString($st.Name, $fName, $bName, $nRect, $sfN)
       $fName.Dispose(); $bName.Dispose(); $sfN.Dispose()
 
@@ -1071,8 +1088,6 @@ function Refresh-Status {
   $script:CurrentStatus = $null
   if (-not (Test-LauncherDir $dir)) {
     Set-HeaderBadge '未选择目录' ([System.Drawing.Color]::FromArgb(255, 251, 235)) ([System.Drawing.Color]::FromArgb(180, 83, 9)) ([System.Drawing.Color]::FromArgb(245, 158, 11))
-    $lblStatusDetail.Text = '请点击「浏览」选择包含 EasyLauncher.exe 的文件夹'
-    $lblStatusDetail.ForeColor = $C_Warn
     $pnlFeatures.Controls.Clear()
     $script:FeatureCards = [ordered]@{}
     Update-SelectedCount
@@ -1084,9 +1099,7 @@ function Refresh-Status {
   $res = Invoke-PatcherSync $dir 'status'
   if ($res.ExitCode -ne 0) {
     Set-HeaderBadge '读取失败' ([System.Drawing.Color]::FromArgb(254, 242, 242)) ([System.Drawing.Color]::FromArgb(185, 28, 28)) ([System.Drawing.Color]::FromArgb(239, 68, 68))
-    $lblStatusDetail.Text = '读取启动器状态失败，请查看下方运行日志'
-    $lblStatusDetail.ForeColor = $C_Error
-    Append-Log ('[错误] ' + $res.StdErr.Trim())
+    Append-Log ('[错误] 读取启动器状态失败：' + $res.StdErr.Trim())
     $btnApply.Enabled = $false
     $btnRestore.Enabled = $false
     return
@@ -1096,37 +1109,33 @@ function Refresh-Status {
     $st = $res.StdOut.Trim() | ConvertFrom-Json
   } catch {
     Set-HeaderBadge '解析失败' ([System.Drawing.Color]::FromArgb(254, 242, 242)) ([System.Drawing.Color]::FromArgb(185, 28, 28)) ([System.Drawing.Color]::FromArgb(239, 68, 68))
-    $lblStatusDetail.Text = '解析状态输出失败'
-    Append-Log ('[错误] ' + $res.StdOut.Trim())
+    Append-Log ('[错误] 解析状态输出失败：' + $res.StdOut.Trim())
     return
   }
   $script:CurrentStatus = $st
 
   $checked = @()
+  $installed = @()
   if ($st.state -eq 'clean') {
     Set-HeaderBadge "v$($st.version) · 原版" ([System.Drawing.Color]::FromArgb(239, 246, 255)) ([System.Drawing.Color]::FromArgb(29, 78, 216)) ([System.Drawing.Color]::FromArgb(59, 130, 246))
-    $lblStatusDetail.Text = "检测到纯净原版 v$($st.version)，勾选需要的功能后点击应用"
-    $lblStatusDetail.ForeColor = $C_TextSub
     $checked = @($st.features | Where-Object { $_.defaultChecked -ne $false } | ForEach-Object { $_.id })
   } elseif ($st.state -eq 'patched') {
-    $names = @($st.features | Where-Object { $st.enabledFeatures -contains $_.id } | ForEach-Object { $_.name })
+    $installed = @($st.enabledFeatures)
+    $names = @($st.features | Where-Object { $installed -contains $_.id } | ForEach-Object { $_.name })
     Set-HeaderBadge "v$($st.version) · 已启用 $($names.Count) 项" ([System.Drawing.Color]::FromArgb(236, 253, 245)) ([System.Drawing.Color]::FromArgb(4, 120, 87)) ([System.Drawing.Color]::FromArgb(16, 185, 129))
-    $lblStatusDetail.Text = "当前已启用：$($names -join '、')"
-    $lblStatusDetail.ForeColor = $C_Success
-    $checked = @($st.enabledFeatures)
+    $checked = @($installed)
   } elseif ($st.state -eq 'upstream-updated') {
     Set-HeaderBadge "新版 v$($st.version) 待重装" ([System.Drawing.Color]::FromArgb(255, 251, 235)) ([System.Drawing.Color]::FromArgb(180, 83, 9)) ([System.Drawing.Color]::FromArgb(245, 158, 11))
-    $lblStatusDetail.Text = "检测到新版 v$($st.version)，点击应用将自动刷新备份并重装"
-    $lblStatusDetail.ForeColor = $C_Warn
     $checked = if (@($st.enabledFeatures).Count -gt 0) { @($st.enabledFeatures) } else { @($st.features | Where-Object { $_.defaultChecked -ne $false } | ForEach-Object { $_.id }) }
+    Append-Log "检测到新版 EasyLauncher v$($st.version)，点击「应用所选功能」将自动刷新备份并重装。"
   } else {
+    $installed = @($st.enabledFeatures)
     Set-HeaderBadge "v$($st.version) · 缺少备份" ([System.Drawing.Color]::FromArgb(254, 242, 242)) ([System.Drawing.Color]::FromArgb(185, 28, 28)) ([System.Drawing.Color]::FromArgb(239, 68, 68))
-    $lblStatusDetail.Text = '警告：已含旧补丁且无 app.asar.orig 备份，请先恢复原版'
-    $lblStatusDetail.ForeColor = $C_Error
-    $checked = @($st.enabledFeatures)
+    $checked = @($installed)
+    Append-Log '[警告] 已含旧补丁且缺少 app.asar.orig 备份，请先恢复原版后再应用。'
   }
 
-  Render-Features $st.features $checked
+  Render-Features $st.features $checked $installed
   Set-Busy $false
 }
 
