@@ -1,10 +1,10 @@
 {
-    "version":  "2.5.14",
-    "pubDate":  "2026-12-31T06:29:14Z",
-    "notes":  "优化定时任务配置保存方式，统一随日常配置持久化保存；「定时刷新」支持按角色记住设置与开启状态，重启或更新重开后自动恢复。",
-    "size":  175616,
-    "sha256":  "89d615696671fd651d533c91c9d0886c82721019ee94b3219e0c71a95a8ed658",
-    "signature":  "LZrFddrrE8OxtNd2GaakJbRLhhEosK/Hw3pbcnwabYvORPxMiLOZrE0uz89SZ8Xj4goN1t9UqIrHnv1Rf+SEpeq9osXOsjhXsMNxQWk2oAKoUGh+rsv6Mn+D8UcMSNwZQGPlncuHnHF0AAxMMWBpdpSPb5bKxpT3A6xAvlo2S2e+Es2Tb15hPiWXgPJ+RR2xTwgttO8N0CMa0BeEiAx8vRKJw6C7FtJv7mrZdFbh29YAnlu9N0d5RCHbFy6ajkx1dDA7f3ugLJfo/VbfGmkzamt6bvJIhD05wrmLSvPu5DuzNCcdA79y1cVWNvmlMip7OBk3K5MUPDcMuExfhewa2Q==",
-    "url":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/download/v2.5.14/EasyLauncher-.exe",
-    "page":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/tag/v2.5.14"
+  "version": "2.5.15",
+  "pubDate": "2026-12-31T07:23:41Z",
+  "notes": "黑市新增「自动购买解印符」，默认关闭。可与藏宝图分别勾选，只用铜币购买，按角色保存设置。原有体力药水和藏宝图设置保留。",
+  "size": 178176,
+  "sha256": "15fa213c141fdf2bb22626eee356937853ee9df61fbb9867e2671bd7354ea1df",
+  "signature": "Qz4h/EdevifXe7atb3KQfti7WUH+dFOVhmeHxL22mzxQmbwYyXilSqn61CpASEsqtMKROuxNMTAxCVRuwVLRaJ/tD9LZ+zRxSXyvsubfOZwlcKzaVTYUTHOiYKCYDtL1adhiqLJjVJAmICBdBone5HZxlm6kEWbm6Fo4wCQvKUPnNVK6LK3ZvITYxfot7cmcCqwuhsLXUG+zBrN7aNcUTHOmFpTYT993EyQ0zn2K8efj6Zs6h/r4hYABsD4/lAHeUEu3tlC+6D/8UVsiYIemRI+oMOo21petnR2ONfh0kDtA3UaPi6F7H2LpuqcrUB+Q+zGEGmqSfcbO5coetVzDIA==",
+  "url": "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/download/v2.5.15/EasyLauncher-.exe",
+  "page": "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/tag/v2.5.15"
 }

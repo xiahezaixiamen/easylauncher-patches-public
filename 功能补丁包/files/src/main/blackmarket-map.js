@@ -11,7 +11,7 @@ function applyDelta(input, delta) {
     Array.isArray(part) ? input.subarray(part[0], part[0] + part[1]) : Buffer.from(part, 'base64')
   );
   const output = Buffer.concat(chunks);
-  if (hash(output) !== delta.sha256) throw new Error('黑市藏宝图功能代码校验失败');
+  if (hash(output) !== delta.sha256) throw new Error('黑市自动购买功能代码校验失败');
   return output;
 }
 
@@ -21,10 +21,12 @@ function patchRankingStoreWithMap(bytes) {
     if (hash(source) !== basePatch.source) return null;
     const afterPotions = applyDelta(source, basePatch.main);
     const mapPath = path.join(__dirname, '../flash/ranking-store-map.delta.json');
-    if (!fs.existsSync(mapPath)) return afterPotions;
+    if (!fs.existsSync(mapPath)) return null;
     const mapPatch = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
-    if (hash(afterPotions) !== mapPatch.source) return afterPotions;
-    return applyDelta(afterPotions, mapPatch.main);
+    // The original potion-only module treats a restore call as consent to buy
+    // potions. Never send a copper-only preference to that older implementation.
+    if (hash(afterPotions) !== mapPatch.source || !mapPatch.seals) return null;
+    return applyDelta(applyDelta(afterPotions, mapPatch.main), mapPatch.seals);
   });
 }
 
