@@ -1,10 +1,10 @@
 {
-    "version":  "2.5.12",
-    "pubDate":  "2026-12-31T02:10:45Z",
-    "notes":  "优化补丁工具界面：移除目录栏下方的长条已启用文字，改为每张功能卡片右上角独立显示「已启用 / 未启用」状态小标签，界面更紧凑清晰。",
-    "size":  165888,
-    "sha256":  "95ff5c007d77f6b0ff8d5a3a59b65266ccb0a61d2fdc06bbe34441180b85fe39",
-    "signature":  "cr7P8TCkzNKAw+vG8rcYM6FmOLh//a0vhewkPUUsCo2XpdEkWyKVbkbOOItA0/apMUCQfqk+3q4HSkXf91Lrt7QsA3eBMR3aF6b3D5WD6u51WzIC8t1QnPgfBivTm2IwDtK0ujqDeb5WpczmFAufanoccfA5QmCOle9LyYyjrpwzmkC1bPEwFQJ5FGu3vjjcGnhw8fI9i3FgHcmbUcJ7gy/sAfPi6R54pLN4kVci3cwOwWZv6C3XyoIKHgIuZ0OoI3I2FPtgE81xunlj/AtM7/fxYXmLZbs1mX6Xy4/xQ8Grm+8BNFyf8qnknTvnp7BWaeyUHFbTvbp48H8cv7Ty8A==",
-    "url":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/download/v2.5.12/EasyLauncher-.exe",
-    "page":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/tag/v2.5.12"
+    "version":  "2.5.13",
+    "pubDate":  "2026-12-31T06:00:21Z",
+    "notes":  "优化定时刷新方式，提升长时间挂机刷新时的稳定性。",
+    "size":  166912,
+    "sha256":  "a36f3635a66f32980eac6eb8f42e668ed157d9ba1cea7d2b5ce9585728e82a0c",
+    "signature":  "mIjqL79DkLql6eCSPbyeBSGiyfODP15XLKx+bh7RsQ8Wq9uYu2cCLWEmURbpjB0eiM5Q8MeXzj9BGJe+Gw+ejMpQ8nO57f+uVwUsKzh22qcQq9Bfw8lUuWZxd9Ms7rnLaKCoPO7PnveHYgLTPElOWnzpcyZx3PBOBvv8etPRT43HacFGFAc+/EZTGzbwXsZmJIt1CizNCfaNOiAZUYJBE/Hx/VhM6JwC9eYhw6PXBzwNWV6y0aZVi8LP4w9dIqICAtj5dZwLtjit3nFT5moxwizOPySSg3pueQb+yOXo6t1V0u+N6qvp1CQdkmM02Qx64tZG2awn49EeqTNEPH0nNA==",
+    "url":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/download/v2.5.13/EasyLauncher-.exe",
+    "page":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/tag/v2.5.13"
 }

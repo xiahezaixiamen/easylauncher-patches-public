@@ -1,6 +1,6 @@
 {
     "schemaVersion":  1,
-    "currentVersion":  "2.5.12",
+    "currentVersion":  "2.5.13",
     "manifestUrls":  [
                          "https://gitee.com/hxycjwdsdnb/easylauncher-ext-releases/raw/master/latest.json",
                          "https://raw.githubusercontent.com/xiahezaixiamen/easylauncher-patches-public/main/latest.json"

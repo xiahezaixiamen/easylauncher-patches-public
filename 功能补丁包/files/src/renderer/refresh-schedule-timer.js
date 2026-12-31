@@ -9,6 +9,7 @@
     button,
     guestIdFor,
     watchGameLoad,
+    relaunchByCard,
     invoke,
   }) {
     const schedules = new Map();
@@ -40,7 +41,7 @@
       if (!button) return;
       const tab = currentTab();
       const entry = tab ? schedules.get(tab.id) : null;
-      button.disabled = !(tab && tab._webview);
+      button.disabled = !(tab && (tab._webview || tab._refreshPending));
       button.setAttribute('aria-pressed', String(!!entry));
       button.classList.toggle('active', !!entry);
       let title = '定时刷新';
@@ -81,10 +82,26 @@
       try { loading = !!tab._webview.isLoading(); } catch (_) { return 'cancel'; }
       if (loading) return 'busy';
       tab._refreshPending = true;
+      tab._manualRefresh = true;
+      tab._lastRefreshAt = Date.now();
       try {
+        if (typeof relaunchByCard === 'function') {
+          const outcome = await relaunchByCard(tab);
+          if (outcome === 'card' || outcome === 'card-cleared') {
+            clearTimeout(tab._manualRefreshTimer);
+            tab._manualRefreshTimer = setTimeout(() => { tab._manualRefresh = false; }, 4000);
+            return outcome;
+          }
+          if (outcome !== 'fallback') {
+            tab._manualRefresh = false;
+            return outcome;
+          }
+        }
+        if (!tab._webview) {
+          tab._manualRefresh = false;
+          return 'cancel';
+        }
         watchGameLoad(tab);
-        tab._manualRefresh = true;
-        tab._lastRefreshAt = Date.now();
         try { tab._webview.reloadIgnoringCache(); }
         catch (_) { tab._webview.reload(); }
         clearTimeout(tab._manualRefreshTimer);
@@ -95,6 +112,7 @@
         return 'cancel';
       } finally {
         tab._refreshPending = false;
+        syncButton();
       }
     }
 
@@ -163,9 +181,15 @@
         return;
       }
       const result = await performRefresh(tab);
-      if (result === 'frame' || result === 'outer') {
+      if (result === 'card') {
         entry.lastRefreshAt = Date.now();
-        entry.last = '已请求刷新（' + clockText() + '）';
+        entry.last = '已按卡片凭证重进（' + clockText() + '）';
+      } else if (result === 'card-cleared') {
+        entry.lastRefreshAt = Date.now();
+        entry.last = '凭证已清除，已重开入口（' + clockText() + '）';
+      } else if (result === 'frame' || result === 'outer') {
+        entry.lastRefreshAt = Date.now();
+        entry.last = '已普通刷新（无已保存凭证，' + clockText() + '）';
       } else {
         entry.last = ({ busy: '跳过：页面正在恢复或刷新', cancel: '跳过：页面状态已变化' })[result] || '跳过：页面状态已变化';
       }
@@ -173,7 +197,7 @@
 
     function findTab(tabId) {
       const tab = getTabs().find(t => t.id === tabId);
-      if (!tab || !tab._webview) throw new Error('请先打开一个游戏标签页');
+      if (!tab || (!tab._webview && !tab._refreshPending)) throw new Error('请先打开一个游戏标签页');
       return tab;
     }
 
@@ -265,7 +289,7 @@
         const entry = tab ? schedules.get(tab.id) : null;
         const api = core();
         const base = {
-          hasTab: !!(tab && tab._webview),
+          hasTab: !!(tab && (tab._webview || tab._refreshPending)),
           on: !!entry,
           activeCount: schedules.size,
           skipWhileDaily: prefs.skipWhileDaily !== false,

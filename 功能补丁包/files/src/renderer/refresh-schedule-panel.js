@@ -393,7 +393,7 @@
     } else if (state.last) {
       lastLine.textContent = '最近：' + state.last;
     } else {
-      lastLine.textContent = '仅刷新本标签（保留登录状态）。';
+      lastLine.textContent = '到点按账号卡片凭证重进本标签（无已保存凭证时普通刷新）。';
     }
     skipBox.checked = state.skipWhileDaily !== false;
   }
