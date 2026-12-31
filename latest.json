@@ -1,10 +1,10 @@
 {
     "version":  "2.5.13",
-    "pubDate":  "2026-12-31T06:00:21Z",
+    "pubDate":  "2026-12-31T06:20:27Z",
     "notes":  "优化定时刷新方式，提升长时间挂机刷新时的稳定性。",
-    "size":  166912,
-    "sha256":  "a36f3635a66f32980eac6eb8f42e668ed157d9ba1cea7d2b5ce9585728e82a0c",
-    "signature":  "mIjqL79DkLql6eCSPbyeBSGiyfODP15XLKx+bh7RsQ8Wq9uYu2cCLWEmURbpjB0eiM5Q8MeXzj9BGJe+Gw+ejMpQ8nO57f+uVwUsKzh22qcQq9Bfw8lUuWZxd9Ms7rnLaKCoPO7PnveHYgLTPElOWnzpcyZx3PBOBvv8etPRT43HacFGFAc+/EZTGzbwXsZmJIt1CizNCfaNOiAZUYJBE/Hx/VhM6JwC9eYhw6PXBzwNWV6y0aZVi8LP4w9dIqICAtj5dZwLtjit3nFT5moxwizOPySSg3pueQb+yOXo6t1V0u+N6qvp1CQdkmM02Qx64tZG2awn49EeqTNEPH0nNA==",
+    "size":  172544,
+    "sha256":  "d1a0400ddbafafcba66bf1613b9d4ba0e8ec98e92697d5aa82803f720966a46c",
+    "signature":  "Z/70Ye1PVX4mB/DSOsdnWNysJGZIoZKxgXU4K86iT2RW4T+UHh7d+70yzPeCL+dsrEjKr5ESx4VrUG0TB5Xd+XHBR8Aapy2h5iCRyf+wNZscmo64Or/VNHUQdkHOR0XCe+hb3Uk6SWcgVmV+HGZn21KnE8BudKTZ2oCHDPjcJw4GGklL0XDo0wF2su/nf9qRRUCAIcYJBWR062xBkNklQbL0iGAXdvfUhnecYQsR7pbEwe5NLXe+0MYQ28JagtmyxyC8DwXdqqP94SrSVndRPQfEH4fI9T43o/+SQE3OdSi5/IVscdI5aTTZgv0B/kseN0Eg0j4cUM4jZQ/qFvSlRg==",
     "url":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/download/v2.5.13/EasyLauncher-.exe",
     "page":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/tag/v2.5.13"
 }
