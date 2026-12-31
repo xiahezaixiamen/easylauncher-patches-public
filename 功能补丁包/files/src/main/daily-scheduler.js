@@ -25,8 +25,9 @@ function safeMinute(value) {
 }
 
 class DailyScheduler {
-  constructor({ file, log = () => {}, getControllers, isEnabled = () => true, notify = () => {}, clock }) {
+  constructor({ file, getDailyPlans = null, log = () => {}, getControllers, isEnabled = () => true, notify = () => {}, clock }) {
     this.file = file;
+    this.getDailyPlans = typeof getDailyPlans === 'function' ? getDailyPlans : null;
     this.log = log;
     this.getControllers = getControllers;
     this.isEnabled = isEnabled;
@@ -44,10 +45,36 @@ class DailyScheduler {
 
   read() {
     try {
-      if (!fs.existsSync(this.file)) { this.jobs = []; this.pages = {}; return; }
+      const store = this.getDailyPlans ? this.getDailyPlans() : null;
+      if (store && store.timed && typeof store.timed === 'object') {
+        const jobs = [];
+        const pages = {};
+        let foundInStore = false;
+        for (const [key, entry] of Object.entries(store.timed)) {
+          if (!/^\d{4,12}:\d{1,8}$/.test(key) || !entry || typeof entry !== 'object') continue;
+          const ds = entry.dailySchedule;
+          if (!ds || typeof ds !== 'object') continue;
+          foundInStore = true;
+          if (typeof ds.enabled === 'boolean') pages[key] = { enabled: ds.enabled, updatedAt: Number(ds.updatedAt) || 0 };
+          if (Array.isArray(ds.jobs)) {
+            for (const job of ds.jobs) {
+              if (job && typeof job === 'object') jobs.push({ ...job, profileKey: job.profileKey || key });
+            }
+          }
+        }
+        if (foundInStore) {
+          this.jobs = jobs;
+          this.pages = pages;
+          return;
+        }
+      }
+      if (!this.file || !fs.existsSync(this.file)) { this.jobs = []; this.pages = {}; return; }
       const data = JSON.parse(fs.readFileSync(this.file, 'utf8'));
       this.jobs = Array.isArray(data && data.jobs) ? data.jobs.filter(job => job && typeof job === 'object') : [];
       this.pages = (data && data.pages && typeof data.pages === 'object') ? data.pages : {};
+      if (store && (this.jobs.length || Object.keys(this.pages).length)) {
+        this.write();
+      }
     } catch (error) {
       this.jobs = [];
       this.pages = {};
@@ -56,10 +83,44 @@ class DailyScheduler {
     }
   }
 
-  // 并行触发时多次写盘会争抢同一个 .tmp，统一排队。
+  // 统一写入 daily-plans.json 的 timed[roleKey].dailySchedule；若日常存储不可用则回退独立文件。
   write() {
     this.writeChain = this.writeChain.then(() => {
-      atomicWrite(this.file, JSON.stringify({ format: FORMAT, jobs: this.jobs, pages: this.pages }, null, 2));
+      const store = this.getDailyPlans ? this.getDailyPlans() : null;
+      if (store && typeof store.saveAll === 'function') {
+        const nextTimed = { ...(store.timed || {}) };
+        const roleKeys = new Set();
+        for (const [key, entry] of Object.entries(nextTimed)) {
+          if (/^\d{4,12}:\d{1,8}$/.test(key) && entry && entry.dailySchedule) roleKeys.add(key);
+        }
+        for (const job of this.jobs) {
+          if (job && /^\d{4,12}:\d{1,8}$/.test(String(job.profileKey || ''))) roleKeys.add(String(job.profileKey));
+        }
+        for (const key of Object.keys(this.pages || {})) {
+          if (/^\d{4,12}:\d{1,8}$/.test(key)) roleKeys.add(key);
+        }
+        for (const key of roleKeys) {
+          const roleJobs = this.jobs.filter(job => job.profileKey === key).map(job => ({ ...job }));
+          const page = this.pages[key];
+          const enabled = page ? page.enabled !== false : true;
+          const prevEntry = nextTimed[key] && typeof nextTimed[key] === 'object' ? { ...nextTimed[key] } : {};
+          if (!roleJobs.length && enabled) {
+            delete prevEntry.dailySchedule;
+          } else {
+            prevEntry.dailySchedule = {
+              enabled,
+              updatedAt: Number(page && page.updatedAt) || this.clock.now(),
+              jobs: roleJobs
+            };
+          }
+          if (Object.keys(prevEntry).length) nextTimed[key] = prevEntry;
+          else delete nextTimed[key];
+        }
+        store.saveAll(store.plans, store.templates, nextTimed);
+        this.lastError = '';
+        return;
+      }
+      if (this.file) atomicWrite(this.file, JSON.stringify({ format: FORMAT, jobs: this.jobs, pages: this.pages }, null, 2));
       this.lastError = '';
     }).catch(error => {
       this.lastError = '定时计划保存失败：' + error.message;

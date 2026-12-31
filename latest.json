@@ -1,10 +1,10 @@
 {
-    "version":  "2.5.13",
-    "pubDate":  "2026-12-31T06:20:27Z",
-    "notes":  "优化定时刷新方式，提升长时间挂机刷新时的稳定性。",
-    "size":  172544,
-    "sha256":  "d1a0400ddbafafcba66bf1613b9d4ba0e8ec98e92697d5aa82803f720966a46c",
-    "signature":  "Z/70Ye1PVX4mB/DSOsdnWNysJGZIoZKxgXU4K86iT2RW4T+UHh7d+70yzPeCL+dsrEjKr5ESx4VrUG0TB5Xd+XHBR8Aapy2h5iCRyf+wNZscmo64Or/VNHUQdkHOR0XCe+hb3Uk6SWcgVmV+HGZn21KnE8BudKTZ2oCHDPjcJw4GGklL0XDo0wF2su/nf9qRRUCAIcYJBWR062xBkNklQbL0iGAXdvfUhnecYQsR7pbEwe5NLXe+0MYQ28JagtmyxyC8DwXdqqP94SrSVndRPQfEH4fI9T43o/+SQE3OdSi5/IVscdI5aTTZgv0B/kseN0Eg0j4cUM4jZQ/qFvSlRg==",
-    "url":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/download/v2.5.13/EasyLauncher-.exe",
-    "page":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/tag/v2.5.13"
+    "version":  "2.5.14",
+    "pubDate":  "2026-12-31T06:29:14Z",
+    "notes":  "优化定时任务配置保存方式，统一随日常配置持久化保存；「定时刷新」支持按角色记住设置与开启状态，重启或更新重开后自动恢复。",
+    "size":  175616,
+    "sha256":  "89d615696671fd651d533c91c9d0886c82721019ee94b3219e0c71a95a8ed658",
+    "signature":  "LZrFddrrE8OxtNd2GaakJbRLhhEosK/Hw3pbcnwabYvORPxMiLOZrE0uz89SZ8Xj4goN1t9UqIrHnv1Rf+SEpeq9osXOsjhXsMNxQWk2oAKoUGh+rsv6Mn+D8UcMSNwZQGPlncuHnHF0AAxMMWBpdpSPb5bKxpT3A6xAvlo2S2e+Es2Tb15hPiWXgPJ+RR2xTwgttO8N0CMa0BeEiAx8vRKJw6C7FtJv7mrZdFbh29YAnlu9N0d5RCHbFy6ajkx1dDA7f3ugLJfo/VbfGmkzamt6bvJIhD05wrmLSvPu5DuzNCcdA79y1cVWNvmlMip7OBk3K5MUPDcMuExfhewa2Q==",
+    "url":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/download/v2.5.14/EasyLauncher-.exe",
+    "page":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/tag/v2.5.14"
 }

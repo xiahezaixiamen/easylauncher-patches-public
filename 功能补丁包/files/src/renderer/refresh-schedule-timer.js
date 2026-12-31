@@ -20,13 +20,46 @@
       times: ['06:00'],
       skipWhileDaily: true,
     };
+    const roleConfigs = Object.create(null);
     let prefsLoaded = false;
+    let loadPromise = null;
 
     const core = () => window.EasyRefreshCore;
     const currentTab = () => {
       const id = getActiveTabId();
       return getTabs().find(t => t.id === id) || null;
     };
+
+    function roleKeyForTab(tab) {
+      if (!tab) return '';
+      const rawQq = tab._authIdentity?.qq || tab._account?.qq || '';
+      const qq = String(rawQq).trim().replace(/^o/i, '').replace(/^0+/, '');
+      const zone = String(tab._authIdentity?.zoneId || tab._account?.zoneId || '').trim();
+      if (!/^\d{4,12}$/.test(qq) || !/^\d{1,8}$/.test(zone)) return '';
+      return qq + ':' + zone;
+    }
+
+    function roleConfigForTab(tab) {
+      const key = roleKeyForTab(tab);
+      return (key && roleConfigs[key]) ? roleConfigs[key] : null;
+    }
+
+    function persistRole(tab, patch) {
+      const key = roleKeyForTab(tab);
+      if (!key) return;
+      const prev = roleConfigs[key] || {
+        enabled: false,
+        mode: prefs.mode,
+        minutes: prefs.intervalMinutes,
+        days: prefs.days.slice(),
+        times: prefs.times.slice(),
+        time: prefs.times[0] || '06:00',
+      };
+      const merged = { ...prev, ...patch };
+      if (Array.isArray(merged.times) && merged.times.length) merged.time = merged.times[0];
+      roleConfigs[key] = merged;
+      invoke('refresh-schedule', 'save-role', { roleKey: key, ...merged }).catch(() => {});
+    }
 
     function entryLabel(entry) {
       const api = core();
@@ -201,27 +234,35 @@
       return tab;
     }
 
-    function startFor(tabId, minutes) {
+    function startFor(tabId, minutes, opts) {
       const api = core();
-      findTab(tabId);
+      const tab = findTab(tabId);
       const every = api ? api.clampMinutes(minutes) : Number(minutes);
       if (!every) throw new Error('刷新间隔需在 1 到 720 分钟之间');
+      const silent = !!(opts && opts.silent);
       dispose(tabId);
       const entry = {
         tabId, mode: 'interval', minutes: every,
-        days: prefs.days.slice(), times: prefs.times.slice(),
+        days: (opts && Array.isArray(opts.days) && opts.days.length ? opts.days : prefs.days).slice(),
+        times: (opts && Array.isArray(opts.times) && opts.times.length ? opts.times : prefs.times).slice(),
         nextAt: Date.now() + every * 60000,
-        lastRefreshAt: 0, last: '已开启，等待首次刷新', timer: null,
+        lastRefreshAt: 0,
+        last: (opts && opts.last) || '已开启，等待首次刷新',
+        timer: null,
       };
       schedules.set(tabId, entry);
+      if (!silent) {
+        persistRole(tab, { enabled: true, mode: 'interval', minutes: every, days: entry.days.slice(), times: entry.times.slice() });
+      }
       arm(entry);
       syncButton();
+      repaint();
       return true;
     }
 
-    function startClockFor(tabId, spec) {
+    function startClockFor(tabId, spec, opts) {
       const api = core();
-      findTab(tabId);
+      const tab = findTab(tabId);
       const days = api ? api.clampDays(spec && spec.days) : [];
       if (!days.length) throw new Error('请至少选择一个星期');
       const list = api ? api.parseTimes(spec && spec.times !== undefined ? spec.times : (spec && spec.time)) : [];
@@ -229,22 +270,29 @@
       const nextAt = api.nextClockAtList(Date.now(), days, list);
       if (nextAt === null) throw new Error('无法计算下次刷新时刻');
       const times = list.slice();
+      const silent = !!(opts && opts.silent);
       dispose(tabId);
       const entry = {
-        tabId, mode: 'clock', minutes: prefs.intervalMinutes,
+        tabId, mode: 'clock', minutes: (opts && opts.minutes) || prefs.intervalMinutes,
         days, times, time: times[0],
         nextAt, lastRefreshAt: 0,
-        last: '已开启，下次 ' + api.describeClock(days, times), timer: null,
+        last: (opts && opts.last) || ('已开启，下次 ' + api.describeClock(days, times)),
+        timer: null,
       };
       schedules.set(tabId, entry);
+      if (!silent) {
+        persistRole(tab, { enabled: true, mode: 'clock', minutes: entry.minutes, days: days.slice(), times: times.slice() });
+      }
       arm(entry);
       syncButton();
+      repaint();
       return true;
     }
 
     function loadPrefs() {
       if (prefsLoaded) return Promise.resolve({ ...prefs, times: prefs.times.slice() });
-      return invoke('refresh-schedule', 'get').then(saved => {
+      if (loadPromise) return loadPromise;
+      loadPromise = invoke('refresh-schedule', 'get').then(saved => {
         if (saved && typeof saved === 'object') {
           const api = core();
           if (saved.mode) prefs.mode = api ? api.normalizeMode(saved.mode) : 'interval';
@@ -253,10 +301,48 @@
           const list = api ? api.parseTimes(Array.isArray(saved.times) ? saved.times : (saved.time || [])) : [];
           if (list.length) prefs.times = list;
           prefs.skipWhileDaily = saved.skipWhileDaily !== false;
+          if (saved.roles && typeof saved.roles === 'object') {
+            for (const [k, v] of Object.entries(saved.roles)) {
+              if (!v || typeof v !== 'object') continue;
+              if (!roleConfigs[k]) roleConfigs[k] = { ...v, days: (v.days || []).slice(), times: (v.times || []).slice() };
+            }
+          }
           prefsLoaded = true;
         }
         return { ...prefs, times: prefs.times.slice() };
-      }).catch(() => ({ ...prefs, times: prefs.times.slice() }));
+      }).catch(() => ({ ...prefs, times: prefs.times.slice() })).finally(() => { loadPromise = null; });
+      return loadPromise;
+    }
+
+    function restoreTab(tab) {
+      if (!tab || schedules.has(tab.id)) return Promise.resolve(false);
+      const key = roleKeyForTab(tab);
+      if (!key) return Promise.resolve(false);
+      return loadPrefs().then(() => {
+        const alive = getTabs().find(t => t.id === tab.id);
+        if (!alive || (!alive._webview && !alive._refreshPending) || schedules.has(alive.id)) return false;
+        const currentKey = roleKeyForTab(alive);
+        if (!currentKey) return false;
+        const cfg = roleConfigs[currentKey];
+        if (!cfg || !cfg.enabled) return false;
+        // 避免同角色重复开启多个定时刷新
+        for (const existingId of schedules.keys()) {
+          const other = getTabs().find(t => t.id === existingId);
+          if (other && other.id !== alive.id && roleKeyForTab(other) === currentKey) return false;
+        }
+        try {
+          if (cfg.mode === 'clock') {
+            return startClockFor(alive.id, { days: cfg.days, times: cfg.times }, {
+              silent: true, minutes: cfg.minutes,
+              last: '已自动恢复（' + ((core() && core().describeClock(cfg.days, cfg.times)) || (cfg.times || []).join('、')) + '）'
+            });
+          }
+          return startFor(alive.id, cfg.minutes || prefs.intervalMinutes, {
+            silent: true, days: cfg.days, times: cfg.times,
+            last: '已自动恢复（每 ' + (cfg.minutes || prefs.intervalMinutes) + ' 分钟）'
+          });
+        } catch (_) { return false; }
+      });
     }
 
     function savePrefs(patch) {
@@ -284,20 +370,26 @@
       load: loadPrefs,
       sync: syncButton,
       dispose,
+      restoreTab,
       snapshot() {
         const tab = currentTab();
         const entry = tab ? schedules.get(tab.id) : null;
+        const savedRole = roleConfigForTab(tab);
         const api = core();
+        const defMode = savedRole ? (api ? api.normalizeMode(savedRole.mode) : savedRole.mode) : (api ? api.normalizeMode(prefs.mode) : prefs.mode);
+        const defMinutes = (savedRole && savedRole.minutes) || prefs.intervalMinutes || 15;
+        const defDays = ((savedRole && savedRole.days && savedRole.days.length) ? savedRole.days : (prefs.days || [])).slice();
+        const defTimes = ((savedRole && savedRole.times && savedRole.times.length) ? savedRole.times : (prefs.times || [])).slice();
         const base = {
           hasTab: !!(tab && (tab._webview || tab._refreshPending)),
           on: !!entry,
           activeCount: schedules.size,
           skipWhileDaily: prefs.skipWhileDaily !== false,
-          defaultMode: api ? api.normalizeMode(prefs.mode) : prefs.mode,
-          defaultMinutes: prefs.intervalMinutes || 15,
-          defaultDays: (prefs.days || []).slice(),
-          defaultTimes: (prefs.times || []).slice(),
-          defaultTime: (prefs.times || [])[0] || '06:00',
+          defaultMode: defMode,
+          defaultMinutes: defMinutes,
+          defaultDays: defDays,
+          defaultTimes: defTimes,
+          defaultTime: defTimes[0] || '06:00',
         };
         if (!entry) {
           return {
@@ -321,8 +413,18 @@
         else savePrefs({ mode: 'clock', days });
         return startClockFor(getActiveTabId(), spec);
       },
-      stop() { dispose(getActiveTabId()); },
-      stopAll() { disposeAll(); },
+      stop() {
+        const tab = currentTab();
+        if (tab) persistRole(tab, { enabled: false });
+        dispose(getActiveTabId());
+      },
+      stopAll() {
+        for (const k of Object.keys(roleConfigs)) {
+          if (roleConfigs[k]) roleConfigs[k] = { ...roleConfigs[k], enabled: false };
+        }
+        invoke('refresh-schedule', 'stop-all-roles').catch(() => {});
+        disposeAll();
+      },
       setMinutes(minutes) {
         savePrefs({ intervalMinutes: minutes });
         const entry = schedules.get(getActiveTabId());

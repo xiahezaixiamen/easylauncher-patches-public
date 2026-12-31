@@ -42,8 +42,8 @@ $UpdaterPs1 = Join-Path $CoreDir 'updater.ps1'
 $UpdateCfgPath = Join-Path $CoreDir 'update.json'
 
 $script:UpdaterConfig = $null
-$script:LocalVersion = '2.5.13'
-$script:DisplayVersion = '2.5.13'
+$script:LocalVersion = '2.5.14'
+$script:DisplayVersion = '2.5.14'
 $script:LatestUpdate = $null
 $script:UpdateCheckRunning = $false
 $script:UpdatePs = $null

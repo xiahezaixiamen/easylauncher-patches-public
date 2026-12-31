@@ -202,6 +202,7 @@ class SpeedSchedule {
   constructor(options) {
     const opts = options || {};
     this.file = opts.file;
+    this.getDailyPlans = typeof opts.getDailyPlans === 'function' ? opts.getDailyPlans : null;
     this.log = typeof opts.log === 'function' ? opts.log : () => {};
     this.applyFn = opts.apply;
     this.now = typeof opts.now === 'function' ? opts.now : () => Date.now();
@@ -221,9 +222,32 @@ class SpeedSchedule {
     this.running = null;
   }
 
+  persist(state) {
+    const store = this.getDailyPlans ? this.getDailyPlans() : null;
+    if (store && typeof store.saveAll === 'function') {
+      const nextTimed = { ...(store.timed || {}) };
+      const globalEntry = nextTimed.__global && typeof nextTimed.__global === 'object' ? { ...nextTimed.__global } : {};
+      globalEntry.speedSchedule = copyState(state);
+      nextTimed.__global = globalEntry;
+      store.saveAll(store.plans, store.templates, nextTimed);
+      return;
+    }
+    if (this.file) atomicWrite(this.file, JSON.stringify({ format: FORMAT, ...state }, null, 2) + '\n');
+  }
+
   load() {
+    const store = this.getDailyPlans ? this.getDailyPlans() : null;
+    const saved = store && store.timed && store.timed.__global && store.timed.__global.speedSchedule;
+    if (saved && typeof saved === 'object') {
+      this.state = normalizeState(saved);
+      return this.state;
+    }
     try {
-      this.state = normalizeState(JSON.parse(fs.readFileSync(this.file, 'utf8')));
+      const legacy = JSON.parse(fs.readFileSync(this.file, 'utf8'));
+      this.state = normalizeState(legacy);
+      if (store && (this.state.rules.length || this.state.enabled === false)) {
+        try { this.persist(this.state); } catch (_) {}
+      }
     } catch (_) {
       this.state = normalizeState(null);
     }
@@ -249,7 +273,7 @@ class SpeedSchedule {
 
   save(input) {
     const next = validateState(input);
-    if (this.file) atomicWrite(this.file, JSON.stringify({ format: FORMAT, ...next }, null, 2) + '\n');
+    this.persist(next);
     this.state = next;
     this.lastError = '';
     this.loggedError = '';

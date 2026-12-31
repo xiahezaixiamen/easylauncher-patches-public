@@ -1,11 +1,13 @@
 'use strict';
-// 定时刷新的偏好存储：刷新方式（间隔 / 时间点）、间隔分钟数、周几、时刻列表，
-// 以及"自动日常运行中跳过"开关。
-// 只存偏好；每个标签页的倒计时属于会话内状态，不落盘。
+// 定时刷新的持久化存储：
+// - 全局默认偏好存在 daily-plans.json 的 timed.__global.refreshPrefs
+// - 各角色开启状态与各自刷新设置存在 daily-plans.json 的 timed[qq:zone].refreshSchedule
+// - 自动兼容迁移旧版 data/refresh-schedules.json
 const fs = require('fs');
 const { atomicWrite } = require('./settings');
 
-const FORMAT = 2;
+const FORMAT = 3;
+const ROLE_KEY_RE = /^\d{4,12}:\d{1,8}$/;
 const MIN_MINUTES = 1;
 const MAX_MINUTES = 720;
 const MAX_TIMES = 24;
@@ -89,31 +91,172 @@ function normalizePrefs(raw) {
   };
 }
 
-function copy(data) {
-  return { ...data, days: data.days.slice(), times: data.times.slice() };
+function normalizeRoleConfig(raw, fallbackPrefs) {
+  const source = raw && typeof raw === 'object' ? raw : {};
+  const fb = fallbackPrefs || DEFAULTS;
+  const timesSource = 'times' in source ? source.times : ('time' in source ? [source.time] : fb.times);
+  const times = clampTimes(timesSource);
+  return {
+    enabled: source.enabled === true,
+    mode: MODES.indexOf(source.mode) === -1 ? fb.mode : source.mode,
+    minutes: clampMinutes('minutes' in source ? source.minutes : ('intervalMinutes' in source ? source.intervalMinutes : fb.intervalMinutes)),
+    days: clampDays('days' in source ? source.days : fb.days),
+    times: times,
+    time: times[0]
+  };
 }
 
-function createRefreshSchedule(file) {
+function copy(data) {
+  const roles = {};
+  if (data.roles && typeof data.roles === 'object') {
+    for (const [k, v] of Object.entries(data.roles)) {
+      if (!ROLE_KEY_RE.test(k) || !v) continue;
+      roles[k] = { ...v, days: v.days.slice(), times: v.times.slice() };
+    }
+  }
+  return {
+    mode: data.mode,
+    intervalMinutes: data.intervalMinutes,
+    days: data.days.slice(),
+    times: data.times.slice(),
+    time: data.time,
+    skipWhileDaily: data.skipWhileDaily,
+    roles
+  };
+}
+
+function createRefreshSchedule(file, getDailyPlans) {
+  const getStore = typeof getDailyPlans === 'function' ? getDailyPlans : null;
   let cache = null;
+
+  function persist(state) {
+    const store = getStore ? getStore() : null;
+    if (store && typeof store.saveAll === 'function') {
+      const nextTimed = { ...(store.timed || {}) };
+      const globalEntry = nextTimed.__global && typeof nextTimed.__global === 'object' ? { ...nextTimed.__global } : {};
+      globalEntry.refreshPrefs = {
+        mode: state.mode,
+        intervalMinutes: state.intervalMinutes,
+        days: state.days.slice(),
+        times: state.times.slice(),
+        time: state.times[0] || DEFAULT_TIME,
+        skipWhileDaily: state.skipWhileDaily !== false
+      };
+      nextTimed.__global = globalEntry;
+      const roleKeys = new Set(Object.keys(state.roles || {}));
+      for (const [k, entry] of Object.entries(nextTimed)) {
+        if (ROLE_KEY_RE.test(k) && entry && entry.refreshSchedule) roleKeys.add(k);
+      }
+      for (const k of roleKeys) {
+        if (!ROLE_KEY_RE.test(k)) continue;
+        const rc = state.roles && state.roles[k];
+        const prev = nextTimed[k] && typeof nextTimed[k] === 'object' ? { ...nextTimed[k] } : {};
+        if (rc) {
+          prev.refreshSchedule = {
+            enabled: !!rc.enabled,
+            mode: rc.mode,
+            minutes: rc.minutes,
+            days: rc.days.slice(),
+            times: rc.times.slice()
+          };
+          nextTimed[k] = prev;
+        } else {
+          delete prev.refreshSchedule;
+          if (Object.keys(prev).length) nextTimed[k] = prev;
+          else delete nextTimed[k];
+        }
+      }
+      store.saveAll(store.plans, store.templates, nextTimed);
+      return;
+    }
+    if (file) {
+      atomicWrite(file, JSON.stringify({ format: FORMAT, ...copy(state) }, null, 2) + '\n');
+    }
+  }
+
   function read() {
     if (cache) return cache;
-    try {
-      cache = normalizePrefs(JSON.parse(fs.readFileSync(file, 'utf8')));
-    } catch (error) {
-      cache = normalizePrefs(null);
+    const store = getStore ? getStore() : null;
+    let foundInStore = false;
+    let prefs = normalizePrefs(null);
+    const roles = {};
+    if (store && store.timed && typeof store.timed === 'object') {
+      const gp = store.timed.__global && store.timed.__global.refreshPrefs;
+      if (gp && typeof gp === 'object') {
+        prefs = normalizePrefs(gp);
+        foundInStore = true;
+      }
+      for (const [k, entry] of Object.entries(store.timed)) {
+        if (!ROLE_KEY_RE.test(k) || !entry || typeof entry !== 'object' || !entry.refreshSchedule) continue;
+        roles[k] = normalizeRoleConfig(entry.refreshSchedule, prefs);
+        foundInStore = true;
+      }
     }
+    if (!foundInStore && file) {
+      try {
+        const legacy = JSON.parse(fs.readFileSync(file, 'utf8'));
+        prefs = normalizePrefs(legacy);
+        if (legacy && legacy.roles && typeof legacy.roles === 'object') {
+          for (const [k, v] of Object.entries(legacy.roles)) {
+            if (ROLE_KEY_RE.test(k) && v && typeof v === 'object') roles[k] = normalizeRoleConfig(v, prefs);
+          }
+        }
+        cache = { ...prefs, roles };
+        if (store) {
+          try { persist(cache); } catch (_) {}
+        }
+        return cache;
+      } catch (_) {}
+    }
+    cache = { ...prefs, roles };
     return cache;
   }
+
   return {
     read() {
       return copy(read());
     },
     save(patch) {
-      const merged = { ...read(), ...(patch && typeof patch === 'object' ? patch : {}) };
-      // 只给了 time 没给 times 时，按单时刻处理，避免旧的调用方被忽略
+      const cur = read();
+      const merged = { ...cur, ...(patch && typeof patch === 'object' ? patch : {}) };
       if (patch && 'time' in patch && !('times' in patch)) merged.times = [patch.time];
-      const next = normalizePrefs(merged);
-      atomicWrite(file, JSON.stringify({ format: FORMAT, ...next }, null, 2) + '\n');
+      const nextPrefs = normalizePrefs(merged);
+      const next = { ...nextPrefs, roles: cur.roles };
+      persist(next);
+      cache = next;
+      return copy(next);
+    },
+    saveRole(roleKey, patch) {
+      const key = String(roleKey || '').trim();
+      if (!ROLE_KEY_RE.test(key)) return copy(read());
+      const cur = read();
+      const prev = cur.roles[key] || {
+        enabled: false,
+        mode: cur.mode,
+        minutes: cur.intervalMinutes,
+        days: cur.days.slice(),
+        times: cur.times.slice(),
+        time: cur.time
+      };
+      const merged = { ...prev, ...(patch && typeof patch === 'object' ? patch : {}) };
+      if (patch && 'time' in patch && !('times' in patch)) merged.times = [patch.time];
+      const nextRoles = { ...cur.roles, [key]: normalizeRoleConfig(merged, cur) };
+      const next = { ...cur, roles: nextRoles };
+      persist(next);
+      cache = next;
+      return copy(next);
+    },
+    stopAllRoles() {
+      const cur = read();
+      const nextRoles = {};
+      let changed = false;
+      for (const [k, v] of Object.entries(cur.roles || {})) {
+        if (v && v.enabled) changed = true;
+        nextRoles[k] = { ...v, enabled: false };
+      }
+      if (!changed) return copy(cur);
+      const next = { ...cur, roles: nextRoles };
+      persist(next);
       cache = next;
       return copy(next);
     }
@@ -121,6 +264,6 @@ function createRefreshSchedule(file) {
 }
 
 module.exports = {
-  createRefreshSchedule, normalizePrefs, DEFAULTS,
+  createRefreshSchedule, normalizePrefs, normalizeRoleConfig, DEFAULTS,
   MIN_MINUTES, MAX_MINUTES, MAX_TIMES, DEFAULT_DAYS, DEFAULT_TIME, clampTimes, clampTime
 };

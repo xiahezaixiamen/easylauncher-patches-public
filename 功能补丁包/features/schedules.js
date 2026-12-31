@@ -37,18 +37,23 @@ module.exports = {
         },
         {
           id: "app-sched-init",
-          desc: "初始化并启动 dailyScheduler 与 refreshSchedule",
-          check: t => t.includes('const dailyScheduler = new DailyScheduler('),
+          desc: "在 dailyPlans 声明后初始化共享持久化存储、dailyScheduler 与 refreshSchedule",
+          check: t => t.includes('const dailyScheduler = new DailyScheduler(') && t.includes('function ensureDailyPlans()'),
           apply: t => replaceOnce(
           t,
-          "  const merchantPotions = require('./merchant-potion-preferences').merchantPotionPreferences(path.join(paths.root, 'merchant-potions.json'));",
+          '  let dailyPlans;',
           [
-            "  const merchantPotions = require('./merchant-potion-preferences').merchantPotionPreferences(path.join(paths.root, 'merchant-potions.json'));",
-            "  const dailyScheduler = new DailyScheduler({ file: path.join(paths.root, 'daily-schedules.json'), log,",
+            '  let dailyPlans;',
+            '  function ensureDailyPlans() {',
+            '    if (dailyPlans) return dailyPlans;',
+            "    try { dailyPlans = new (require('./daily-plans').DailyPlans)(path.join(paths.root, 'daily-plans.json')); return dailyPlans; }",
+            "    catch (error) { log('读取日常配置存储失败：' + error.message); return null; }",
+            '  }',
+            "  const dailyScheduler = new DailyScheduler({ file: path.join(paths.root, 'daily-schedules.json'), getDailyPlans: ensureDailyPlans, log,",
             "    getControllers: () => [...visibilityControllers.values()], isEnabled: () => settings.get('dailyTasks'),",
             "    notify: ({ title, body }) => { try { if (Notification.isSupported()) new Notification({ title, body }).show(); } catch (error) { log('桌面通知失败：' + error.message); } } });",
             '  dailyScheduler.start();',
-            "  const refreshSchedule = require('./refresh-schedule').createRefreshSchedule(path.join(paths.root, 'refresh-schedules.json'));",
+            "  const refreshSchedule = require('./refresh-schedule').createRefreshSchedule(path.join(paths.root, 'refresh-schedules.json'), ensureDailyPlans);",
           ].join('\n'),
           'app-sched-init'
         ),
@@ -161,7 +166,7 @@ module.exports = {
         {
           id: "app-sched-ipc",
           desc: "注册 speed-schedule、refresh-schedule、daily-schedule IPC 处理器",
-          check: t => t.includes("handle('daily-schedule', async") && t.includes("action === 'wait-release'"),
+          check: t => t.includes("handle('daily-schedule', async") && t.includes("action === 'wait-release'") && t.includes("action === 'save-role'"),
           apply: t => {
             const anchors = [
               /^    handle\('clear-video-cache',[^\n]*$/m,
@@ -187,6 +192,8 @@ module.exports = {
             "      if (!games.has(win)) throw new Error('不支持的操作');",
             "      if (action === 'get') return refreshSchedule.read();",
             "      if (action === 'save') return refreshSchedule.save(payload || {});",
+            "      if (action === 'save-role') return refreshSchedule.saveRole(payload && payload.roleKey, payload || {});",
+            "      if (action === 'stop-all-roles') return refreshSchedule.stopAllRoles();",
             "      if (action === 'wait-release') {",
             '        const guestId = Number(payload && payload.guestId);',
             '        if (!Number.isInteger(guestId) || guestId <= 0) return true;',
@@ -257,13 +264,13 @@ module.exports = {
         {
           id: "app-sched-speed-start",
           desc: "在 speed 初始化后创建并启动 speedSchedule",
-          check: t => t.includes('speedSchedule = new SpeedSchedule('),
+          check: t => t.includes('speedSchedule = new SpeedSchedule(') && t.includes('getDailyPlans: ensureDailyPlans'),
           apply: t => replaceOnce(
           t,
           "    speed.mode=settings.get('speedMode');speed.onUpdate=sendSpeeds;",
           [
             "    speed.mode=settings.get('speedMode');speed.onUpdate=sendSpeeds;",
-            "    speedSchedule = new SpeedSchedule({ file: path.join(paths.root, 'speed-schedules.json'), log, apply: applyScheduledSpeed });",
+            "    speedSchedule = new SpeedSchedule({ file: path.join(paths.root, 'speed-schedules.json'), getDailyPlans: ensureDailyPlans, log, apply: applyScheduledSpeed });",
             '    speedSchedule.start();',
           ].join('\n'),
           'app-sched-speed-start'
@@ -434,12 +441,12 @@ module.exports = {
         },
         {
           id: "gamejs-sched-webview",
-          desc: "webview 挂载后同步定时刷新按钮",
-          check: t => t.includes('if (tab.id === activeTabId) btnRefresh.disabled = false;\n      if (tab.id === activeTabId) window.EasyRefreshTimer?.sync();'),
+          desc: "webview 挂载后同步定时刷新按钮并按角色自动恢复定时刷新",
+          check: t => t.includes('window.EasyRefreshTimer?.restoreTab(tab);'),
           apply: t => replaceOnce(
           t,
           '      if (tab.id === activeTabId) btnRefresh.disabled = false;',
-          '      if (tab.id === activeTabId) btnRefresh.disabled = false;\n      if (tab.id === activeTabId) window.EasyRefreshTimer?.sync();',
+          '      if (tab.id === activeTabId) btnRefresh.disabled = false;\n      if (tab.id === activeTabId) window.EasyRefreshTimer?.sync();\n      window.EasyRefreshTimer?.restoreTab(tab);',
           'gamejs-sched-webview'
         ),
         },
@@ -576,13 +583,13 @@ module.exports = {
         },
         {
           id: "gamejs-sched-auth",
-          desc: "角色登录后记录认证身份并刷新日常定时按钮",
-          check: t => t.includes('if (guestId === activeGuestId()) { refreshMapPlayers(); refreshDailySchedule(); }') && t.includes('tab._authIdentity ='),
+          desc: "角色登录后记录认证身份、自动恢复定时刷新并刷新日常定时按钮",
+          check: t => t.includes('if (guestId === activeGuestId()) { refreshMapPlayers(); refreshDailySchedule(); }') && t.includes('tab._authIdentity =') && t.includes('window.EasyRefreshTimer?.restoreTab(tab);'),
           apply: t => {
             let out = replaceOnce(
               t,
               '      tab._authenticated = true;',
-              '      tab._authenticated = true;\n      if (identity && identity.qq && identity.zoneId) tab._authIdentity = { qq: String(identity.qq), zoneId: String(identity.zoneId) };',
+              '      tab._authenticated = true;\n      if (identity && identity.qq && identity.zoneId) { tab._authIdentity = { qq: String(identity.qq), zoneId: String(identity.zoneId) }; window.EasyRefreshTimer?.restoreTab(tab); }',
               'gamejs-sched-auth-identity'
             );
             return replaceOnce(
