@@ -1,10 +1,10 @@
 {
-    "version":  "2.5.10",
-    "pubDate":  "2026-12-30T09:41:36Z",
-    "notes":  "精简 6 项功能卡片简介为单行短文案，复选框垂直居中对齐。",
-    "size":  165376,
-    "sha256":  "2016e0656b034ff1d2eec292a00c28ecbdba0599bc380856a792c5462b9eeca6",
-    "signature":  "RhMQrsj62dpXqTryFTnIalGZXvn6v7wnhL0H2qxBS+CAa86BiGuge549ndgXkulrkTEUeQ0D06NDgtVNV2hDyH73S7foEAC3QrUd142wa94UNa01GHfgm3dpI5AM5zbtXN4BzZvHcbv0+iAmR6mOS+ggpPWYFLVuLPTQBVaY3QR73jUUFiEj4/rPb1TECib7T6ascYrp4tzbdiTHLEtmja7XOR987mpUbqxB9lGMusgCRtAYggnG+gXnvsLU4utzkaX95jV0V1lsA6wD6o/d2TwgvHpZkMx45LwvF5OkU2GXmb3cgmBSbjdBQ8JiyHtisIvbns9FPD1gmjWoA4VFDQ==",
-    "url":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/download/v2.5.10/EasyLauncher-.exe",
-    "page":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/tag/v2.5.10"
+    "version":  "2.5.11",
+    "pubDate":  "2026-12-31T02:02:48Z",
+    "notes":  "1. 新增「托管前切换编队」独立模块：在「完成后进入游戏托管」旁新增编队选择（未勾托管灰显禁用），切队失败记日志后继续进托管，支持模板复制。\n2. 安装器主界面扩展为 2x4 网格，7 项功能同屏展示免滚动。",
+    "size":  165888,
+    "sha256":  "d72bc533dc3119a17e4b958782023fa27cbf9b564c17965de7b49166e9b430e6",
+    "signature":  "kB5HMXv714K6iKhAj+aM03pidMEYyvyS5R40m4isyRIlFK32mgz/vO9pcL66J9I4odzz/CheReMHd0MnJKimsloTz0T2ssh9+G2sfNM9idyD5xDx5mhIqwq4bw32z5ElL9OoCJa1BKtCk/Q4XUMi0c8FgC3c40/W8iX1/+RdM3e5563qieS3hl5qsKF1NnSyAjsZFBIeiCy4x9Ga2RzyMudSSzkBX7k5GTo8GRsckA6gKN897rwop7RhVJBoqr6lML1bWV6k+2IXdkIwuZQhvvYXqMdcgdD549PHL1pkFyVmak66YP4cWO6ChTuOPgyZmQSYEeVuC3ZpkdZw8t7UbQ==",
+    "url":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/download/v2.5.11/EasyLauncher-.exe",
+    "page":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/tag/v2.5.11"
 }

@@ -1,0 +1,8 @@
+/* 托管前切换编队：与「完成后进入游戏托管」同行排布，对齐原生经典/玻璃态风格 */
+.daily-trust-row { display:flex; align-items:center; flex-wrap:wrap; gap:10px 18px; margin:0 0 14px; }
+.daily-trust-row .daily-trust-option { margin:0; }
+.daily-trust-formation { display:inline-flex; align-items:center; gap:7px; font-size:12px; color:var(--sub); transition:opacity .15s; }
+.daily-trust-formation.is-disabled { opacity:.45; }
+.daily-trust-formation-select { padding:4px 9px; min-width:98px; border:1px solid var(--btnBorder); border-radius:6px; background:var(--bg1); color:var(--text); font-size:12px; cursor:pointer; }
+.daily-trust-formation-select:disabled { opacity:.6; cursor:default; }
+.glass .game .daily-trust-formation-select { padding:5px 10px; border-radius:13px; }

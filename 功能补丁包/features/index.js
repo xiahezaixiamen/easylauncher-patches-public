@@ -5,6 +5,7 @@ const escortRobAlt = require('./escort-rob-alt');
 const escortSpeed = require('./escort-speed');
 const guildSignup = require('./guild-signup');
 const blackmarketMap = require('./blackmarket-map');
+const trustFormation = require('./trust-formation');
 
 function replaceRegexOnce(text, regex, replacer, label) {
   const flags = regex.flags.indexOf('g') >= 0 ? regex.flags : regex.flags + 'g';
@@ -42,6 +43,7 @@ const FEATURES = [
   escortSpeed,
   guildSignup,
   blackmarketMap,
+  trustFormation,
 ];
 
 module.exports = { FEATURES, SHARED_HUNKS };

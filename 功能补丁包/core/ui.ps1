@@ -42,8 +42,8 @@ $UpdaterPs1 = Join-Path $CoreDir 'updater.ps1'
 $UpdateCfgPath = Join-Path $CoreDir 'update.json'
 
 $script:UpdaterConfig = $null
-$script:LocalVersion = '2.5.10'
-$script:DisplayVersion = '2.5.10'
+$script:LocalVersion = '2.5.11'
+$script:DisplayVersion = '2.5.11'
 $script:LatestUpdate = $null
 $script:UpdateCheckRunning = $false
 $script:UpdatePs = $null
@@ -289,11 +289,11 @@ $styleNeutral = @{
   FontStyle      = [System.Drawing.FontStyle]::Regular
 }
 
-# ===== Main Form (640 x 566 logical px; all 6 features visible in a 2x3 grid) =====
+# ===== Main Form (640 x 642 logical px; up to 8 features visible in a 2x4 grid) =====
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'EasyLauncher 功能补丁'
 $form.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::None
-$form.ClientSize = New-Object System.Drawing.Size((S 640), (S 566))
+$form.ClientSize = New-Object System.Drawing.Size((S 640), (S 642))
 $form.StartPosition = 'CenterScreen'
 $form.FormBorderStyle = 'FixedDialog'
 $form.MaximizeBox = $false
@@ -433,7 +433,7 @@ $lblStatusDetail.ForeColor = $C_TextSub
 $lblStatusDetail.BackColor = $C_PageBg
 $form.Controls.Add($lblStatusDetail)
 
-# ===== Feature Grid Section (2 x 3 cards, zero scrolling for 6 features) =====
+# ===== Feature Grid Section (2 x 4 cards, zero scrolling up to 8 features) =====
 $lblFeatHeader = New-Object System.Windows.Forms.Label
 $lblFeatHeader.Text = '扩展功能'
 $lblFeatHeader.Location = New-Object System.Drawing.Point((S 22), (S 155))
@@ -456,27 +456,27 @@ $form.Controls.Add($lblFeatCount)
 
 $pnlFeatures = New-Object System.Windows.Forms.Panel
 $pnlFeatures.Location = New-Object System.Drawing.Point((S 20), (S 179))
-$pnlFeatures.Size = New-Object System.Drawing.Size((S 600), (S 222))
+$pnlFeatures.Size = New-Object System.Drawing.Size((S 600), (S 298))
 $pnlFeatures.AutoScroll = $false
 $pnlFeatures.BackColor = $C_PageBg
 Enable-DoubleBuffer $pnlFeatures
 $form.Controls.Add($pnlFeatures)
 
 # ===== Action Buttons =====
-$btnApply = New-ModernButton '应用所选功能' 20 412 152 38 $stylePrimary
+$btnApply = New-ModernButton '应用所选功能' 20 488 152 38 $stylePrimary
 $form.Controls.Add($btnApply)
 
-$btnRestore = New-ModernButton '还原原版' 182 412 104 38 $styleGhostDanger
+$btnRestore = New-ModernButton '还原原版' 182 488 104 38 $styleGhostDanger
 $form.Controls.Add($btnRestore)
 
-$btnClose = New-ModernButton '关闭' 540 412 80 38 $styleNeutral
+$btnClose = New-ModernButton '关闭' 540 488 80 38 $styleNeutral
 $btnClose.Add_Click({ $form.Close() })
 $form.Controls.Add($btnClose)
 
 # ===== Compact Light Log Box =====
 $lblLogTitle = New-Object System.Windows.Forms.Label
 $lblLogTitle.Text = '运行日志'
-$lblLogTitle.Location = New-Object System.Drawing.Point((S 22), (S 460))
+$lblLogTitle.Location = New-Object System.Drawing.Point((S 22), (S 536))
 $lblLogTitle.Size = New-Object System.Drawing.Size((S 80), (S 18))
 $lblLogTitle.TextAlign = 'MiddleLeft'
 $lblLogTitle.Font = New-Object System.Drawing.Font('Microsoft YaHei UI', 8.1, [System.Drawing.FontStyle]::Bold)
@@ -486,7 +486,7 @@ $form.Controls.Add($lblLogTitle)
 
 $lblUpdateNote = New-Object System.Windows.Forms.Label
 $lblUpdateNote.Text = '启动器更新有一定几率导致安装失败，请耐心等待更新'
-$lblUpdateNote.Location = New-Object System.Drawing.Point((S 120), (S 460))
+$lblUpdateNote.Location = New-Object System.Drawing.Point((S 120), (S 536))
 $lblUpdateNote.Size = New-Object System.Drawing.Size((S 498), (S 18))
 $lblUpdateNote.TextAlign = 'MiddleRight'
 $lblUpdateNote.Font = New-Object System.Drawing.Font('Microsoft YaHei UI', 7.8)
@@ -495,7 +495,7 @@ $lblUpdateNote.BackColor = $C_PageBg
 $form.Controls.Add($lblUpdateNote)
 
 $cardLog = New-Object System.Windows.Forms.Panel
-$cardLog.Location = New-Object System.Drawing.Point((S 20), (S 480))
+$cardLog.Location = New-Object System.Drawing.Point((S 20), (S 556))
 $cardLog.Size = New-Object System.Drawing.Size((S 600), (S 48))
 $cardLog.BackColor = $C_LogBg
 Enable-DoubleBuffer $cardLog
@@ -528,7 +528,7 @@ $cardLog.Controls.Add($txtLog)
 # ===== Minimal Footer =====
 $lblHint = New-Object System.Windows.Forms.Label
 $lblHint.Text = '制作者：陈十一 · 仅改动 app.asar · 自动备份原版'
-$lblHint.Location = New-Object System.Drawing.Point((S 22), (S 536))
+$lblHint.Location = New-Object System.Drawing.Point((S 22), (S 612))
 $lblHint.Size = New-Object System.Drawing.Size((S 370), (S 20))
 $lblHint.TextAlign = 'MiddleLeft'
 $lblHint.ForeColor = $C_TextMuted
@@ -538,7 +538,7 @@ $form.Controls.Add($lblHint)
 
 $lnkUpdate = New-Object System.Windows.Forms.LinkLabel
 $lnkUpdate.Text = '检查更新'
-$lnkUpdate.Location = New-Object System.Drawing.Point((S 414), (S 536))
+$lnkUpdate.Location = New-Object System.Drawing.Point((S 414), (S 612))
 $lnkUpdate.Size = New-Object System.Drawing.Size((S 122), (S 20))
 $lnkUpdate.TextAlign = 'MiddleRight'
 $lnkUpdate.LinkColor = $C_Accent
@@ -551,7 +551,7 @@ $form.Controls.Add($lnkUpdate)
 
 $lnkReadme = New-Object System.Windows.Forms.LinkLabel
 $lnkReadme.Text = '使用说明'
-$lnkReadme.Location = New-Object System.Drawing.Point((S 544), (S 536))
+$lnkReadme.Location = New-Object System.Drawing.Point((S 544), (S 612))
 $lnkReadme.Size = New-Object System.Drawing.Size((S 74), (S 20))
 $lnkReadme.TextAlign = 'MiddleRight'
 $lnkReadme.LinkColor = $C_TextSub
@@ -942,7 +942,7 @@ function Render-Features($features, $checkedIds) {
   $pnlFeatures.Controls.Clear()
   $script:FeatureCards = [ordered]@{}
   $list = @($features)
-  $needsScroll = ($list.Count -gt 6)
+  $needsScroll = ($list.Count -gt 8)
   $pnlFeatures.AutoScroll = $needsScroll
   $totalW = if ($needsScroll) { 580 } else { 600 }
   $gapX = 12

@@ -11,7 +11,7 @@ const { FEATURES, SHARED_HUNKS } = require('../features/index');
 
 const PKG_ROOT = path.resolve(__dirname, '..');
 const ERR_REPORT = path.join(PKG_ROOT, 'last-patch-error.txt');
-const MARKER_FILES = ['src/main/carnival-watch.js', 'src/main/daily-scheduler.js', 'src/main/mine.js', 'src/main/guild-signup.js', 'src/main/bm-probe.js', 'src/main/blackmarket-map.js', 'src/main/escort-rob-alt.js', 'src/main/escort-speed.js'];
+const MARKER_FILES = ['src/main/carnival-watch.js', 'src/main/daily-scheduler.js', 'src/main/mine.js', 'src/main/guild-signup.js', 'src/main/bm-probe.js', 'src/main/blackmarket-map.js', 'src/main/escort-rob-alt.js', 'src/main/escort-speed.js', 'src/main/trust-formation.js'];
 
 function log(msg) {
   process.stdout.write(String(msg) + '\n');
