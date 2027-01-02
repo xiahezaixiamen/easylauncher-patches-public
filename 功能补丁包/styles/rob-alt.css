@@ -1,6 +1,31 @@
 /* 押镖联动打劫小号：严格对齐 EasyLauncher 原生玻璃态（glass.css / ui-common.css / motion.css），适配浅色、深色、壁纸与自定义强调色。 */
 .rob-alt-field [hidden], .rob-alt-dialog [hidden] { display:none!important; }
 
+/* 押镖配置区「小号被劫后」行内分段切换按钮 */
+.rob-alt-seg {
+  display:flex; align-items:center; gap:4px; flex-wrap:wrap;
+  min-width:0; min-height:36px; padding:3px;
+  border:1px solid var(--rim,var(--btnBorder)); border-radius:13px;
+  background:var(--well,var(--bg2)); box-shadow:var(--bevel,none);
+}
+.glass .game .daily-page .rob-alt-seg-btn,
+.rob-alt-seg-btn {
+  flex:1 1 auto; padding:5px 11px; border:1px solid transparent!important; border-radius:10px!important;
+  background:transparent!important; box-shadow:none!important; color:var(--quiet,var(--sub))!important;
+  font:12px 'Microsoft YaHei',sans-serif; line-height:1.4; cursor:pointer; white-space:nowrap; text-align:center;
+}
+.glass .game .daily-page .rob-alt-seg-btn:hover:not(:disabled):not(.is-active),
+.rob-alt-seg-btn:hover:not(:disabled):not(.is-active) {
+  background:var(--pill,var(--btnHover))!important; color:var(--ink,var(--text))!important;
+}
+.glass .game .daily-page .rob-alt-seg-btn.is-active,
+.rob-alt-seg-btn.is-active {
+  background:var(--accent)!important; border-color:transparent!important; color:var(--on-accent,#fff)!important;
+  font-weight:600; box-shadow:var(--bevel,none)!important;
+}
+.glass .game .daily-page .rob-alt-seg-btn:disabled,
+.rob-alt-seg-btn:disabled { opacity:.5; cursor:default; }
+
 /* 押镖配置区行内小号控件（对齐 .glass .game select） */
 .rob-alt-control {
   display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;

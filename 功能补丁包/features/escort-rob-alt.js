@@ -5,7 +5,7 @@ const path = require('path');
 module.exports = {
   id: 'escort-rob-alt',
   name: '押镖联动打劫小号',
-  desc: '联动小号劫镖，劫 SS 后自动续押 S',
+  desc: '联动小号劫 SS/S，可选劫后续押铜币镖',
   markerFile: 'src/main/escort-rob-alt.js',
   shared: [],
   files: [
@@ -95,6 +95,18 @@ module.exports = {
         file: 'src/shared/daily-tasks.js',
         hunks: [
           {
+            id: 'dt-escort-rob-alt-default',
+            desc: '在押镖默认配置中新增 robAltAfter: single（小号被劫后默认仅押本次结束）',
+            hint: "type:'escort'",
+            check: t => /\{type:'escort',label:'押镖',defaults:\{[^}]*robAltAfter:'single'/.test(t),
+            apply: t => replaceRegexOnce(
+              t,
+              /(\{type:'escort',label:'押镖',defaults:\{[^}]*)(\})/,
+              (_m, head, tail) => head + ",robAltAfter:'single'" + tail,
+              'dt-escort-rob-alt-default'
+            ),
+          },
+          {
             id: 'dt-escort-rob-alt-choice',
             desc: '在押镖「免费 SS 用完后」选项中新增「打劫已绑定小号（仅免费 SS）」与「打劫已绑定小号（S 镖）」（兼容已打/未打 escort-ss）',
             hint: "type:'escort'",
@@ -107,14 +119,38 @@ module.exports = {
             ),
           },
           {
+            id: 'dt-escort-rob-alt-after-field',
+            desc: '在押镖配置中新增「小号被劫后」可切换选项（仅押本次结束 / 押完剩余铜币镖），兼容 escort-speed',
+            hint: "type:'escort'",
+            check: t => /\{type:'escort'[^\n]*?key:'robAltAfter'/.test(t),
+            apply: t => replaceRegexOnce(
+              t,
+              /(\{type:'escort'[^\n]*?fields:\[[^\n]*?)(\],description:)/,
+              (_m, head, tail) => head + ",{key:'robAltAfter',label:'小号被劫后',segmented:true,when:{key:'afterFree',value:['rob-alt','rob-alt-s']},choices:[{value:'single',label:'仅押本次结束'},{value:'coins',label:'押完剩余铜币镖（S 优先）'}]}" + tail,
+              'dt-escort-rob-alt-after-field'
+            ),
+          },
+          {
+            id: 'dt-visible-fields-array',
+            desc: '支持 daily-tasks visibleFields 的 when.value 数组匹配',
+            hint: 'visibleFields(task,options)',
+            check: t => t.includes('Array.isArray(field.when.value)'),
+            apply: t => replaceOnce(
+              t,
+              'function visibleFields(task,options){return task.fields.filter(field=>!field.when || options[field.when.key]===field.when.value);}',
+              'function visibleFields(task,options){return task.fields.filter(field=>!field.when || (Array.isArray(field.when.value)?field.when.value.includes(options[field.when.key]):options[field.when.key]===field.when.value));}',
+              'dt-visible-fields-array'
+            ),
+          },
+          {
             id: 'dt-escort-rob-alt-desc',
             desc: '在押镖任务说明末尾追加「打劫已绑定小号」行为与安全说明',
             hint: "type:'escort'",
-            check: t => /\{type:'escort'[^\n]*?选择「打劫已绑定小号」时[^\n]*?免费铜币 S 镖/.test(t),
+            check: t => /\{type:'escort'[^\n]*?选择「打劫已绑定小号」时[^\n]*?小号被劫后/.test(t),
             apply: t => replaceRegexOnce(
               t,
               /(\{type:'escort'[^\n]*?description:'(?:\\.|[^'\\])*)(')/,
-              (_m, head, quote) => head + '\\n\\n选择「打劫已绑定小号」时，需先从已登录的其他组织标签绑定小号。大号完成免费 SS 后，按所选品质自动拉起在线小号普通接 1 次免费 SS 镖或 S 镖（不切编队、不耗徽章），每 1.5 秒刷新匹配并仅发起 1 次免费劫掠（无可用免费次数或需扣元宝/情报书时直接终止）。在「仅免费 SS」模式下，大号打劫成功结算后，小号跑完本趟 SS 将自动继续押最多 2 次免费铜币 S 镖（免费刷新用完仍无 S 时退回免费 A 镖，不消耗小号其余免费 SS 次数，也不花费元宝刷新）。' + quote,
+              (_m, head, quote) => head + '\\n\\n选择「打劫已绑定小号」时，需先从已登录的其他组织标签绑定小号。大号完成免费 SS 后，按所选品质自动拉起在线小号普通接 1 次免费 SS 镖或 S 镖（不切编队、不耗徽章），每 1.5 秒刷新匹配并仅发起 1 次免费劫掠（无可用免费次数或需扣元宝/情报书时直接终止）。可在「小号被劫后」按当前大号单独选择「仅押本次结束」（适合多个大号共用同一小号，为其他大号保留剩余次数）或「押完剩余铜币镖（S 优先）」（大号打劫成功结算后，小号跑完本趟将自动继续押完剩余最多 2 次免费铜币镖，免费刷新用完无 S 时退回免费 A 镖，不消耗小号其余免费 SS 次数，也不花费元宝刷新）。' + quote,
               'dt-escort-rob-alt-desc'
             ),
           },
@@ -125,21 +161,30 @@ module.exports = {
         hunks: [
           {
             id: 'escort-validate-rob-alt',
-            desc: '在 Escort.start 校验中放行 afterFree=rob-alt / rob-alt-s（兼容 escort-ss）',
+            desc: '在 Escort.start 校验中放行 afterFree=rob-alt / rob-alt-s 及 robAltAfter（兼容 escort-ss）',
             hint: 'options.afterFree',
-            check: t => /\[[^\]]*'rob-alt'[^\]]*'rob-alt-s'[^\]]*\]\.includes\(options\.afterFree\)/.test(t),
-            apply: t => replaceRegexOnce(
-              t,
-              /(!\[)([^\]]+)(\]\.includes\(options\.afterFree\))/,
-              (_m, pre, list, post) => `${pre}${list}, 'rob-alt', 'rob-alt-s'${post}`,
-              'escort-validate-rob-alt'
-            ),
+            check: t => /\[[^\]]*'rob-alt'[^\]]*'rob-alt-s'[^\]]*\]\.includes\(options\.afterFree\)/.test(t) && t.includes("options.robAltAfter !== undefined"),
+            apply: t => {
+              let next = replaceRegexOnce(
+                t,
+                /(!\[)([^\]]+)(\]\.includes\(options\.afterFree\))/,
+                (_m, pre, list, post) => `${pre}${list}, 'rob-alt', 'rob-alt-s'${post}`,
+                'escort-validate-rob-alt'
+              );
+              next = replaceOnce(
+                next,
+                "throw Error('押镖配置无效');",
+                "throw Error('押镖配置无效');\n    if (options.robAltAfter !== undefined && !['single', 'coins'].includes(options.robAltAfter)) throw Error('押镖配置无效');",
+                'escort-validate-rob-alt-after'
+              );
+              return next;
+            },
           },
           {
             id: 'escort-rob-alt-phase',
-            desc: '支持 singleRun（小号接 1 次免费 SS/S 镖，SS 被劫成功后自动续押最多 2 次免费铜币 S/A 镖）并在免费 SS 用完后进入打劫已绑定小号联动阶段',
+            desc: '支持 singleRun（小号接 1 次免费 SS/S 镖，按大号设置在大号打劫成功后可选自动续押最多 2 次免费铜币 S/A 镖）并在免费 SS 用完后进入打劫已绑定小号联动阶段',
             hint: "this.options.afterFree === 'stop'",
-            check: t => t.includes("this.options.afterFree === 'rob-alt-s'") && t.includes('this.robAltRunner') && t.includes('this.options.singleRunGrade === 4') && t.includes('enableRobFollowUpCoins'),
+            check: t => t.includes("this.options.afterFree === 'rob-alt-s'") && t.includes('this.robAltRunner') && t.includes('this.options.singleRunGrade === 4') && t.includes('enableRobFollowUpCoins') && t.includes('altFollowUp'),
             apply: t => {
               let next = replaceOnce(
                 t,
@@ -218,16 +263,6 @@ module.exports = {
                 '      const available = state.tasks.filter(task => task.state === AVAILABLE && task.level <= state.level);',
                 [
                   '      const available = state.tasks.filter(task => task.state === AVAILABLE && task.level <= state.level);',
-                  '      if (this.options?.singleRun && this.options.singleRunGrade === 4) {',
-                  '        const sTask = available.find(task => task.grade === 4 && task.cost === 0 && task.money > 0);',
-                  '        if (!sTask && state.refreshes > 0) {',
-                  '          this.refreshesBefore = state.refreshes;',
-                  "          return await this.request('refresh', 'refresh', '正在免费刷新押镖任务', epoch);",
-                  '        }',
-                  "        if (!sTask) return await this.stop('免费刷新已用完，没有可接取的免费 S 押镖');",
-                  '        this.taskId = sTask.id;',
-                  "        return await this.request('receive', 'receive', '正在接取「' + sTask.name + '」', epoch);",
-                  '      }',
                   '      if (this.robFollowUpActive) {',
                   '        const copper = grade => available.find(task => task.grade === grade && task.cost === 0 && task.money > 0);',
                   '        const preferred = copper(4);',
@@ -239,6 +274,16 @@ module.exports = {
                   "        if (!task) return await this.stop('没有可接取的免费铜币押镖');",
                   '        this.taskId = task.id;',
                   "        return await this.request('receive', 'receive', '正在接取「' + task.name + '」', epoch);",
+                  '      }',
+                  '      if (this.options?.singleRun && this.options.singleRunGrade === 4) {',
+                  '        const sTask = available.find(task => task.grade === 4 && task.cost === 0 && task.money > 0);',
+                  '        if (!sTask && state.refreshes > 0) {',
+                  '          this.refreshesBefore = state.refreshes;',
+                  "          return await this.request('refresh', 'refresh', '正在免费刷新押镖任务', epoch);",
+                  '        }',
+                  "        if (!sTask) return await this.stop('免费刷新已用完，没有可接取的免费 S 押镖');",
+                  '        this.taskId = sTask.id;',
+                  "        return await this.request('receive', 'receive', '正在接取「' + sTask.name + '」', epoch);",
                   '      }',
                 ].join('\n'),
                 'escort-rob-alt-single-run-s'
@@ -264,14 +309,14 @@ module.exports = {
                 '  async stop(reason) {',
                 [
                   '  enableRobFollowUpCoins(taskId, count = 2) {',
-                  '    if (!this.active || !this.options?.singleRun || this.options.singleRunGrade === 4) return false;',
+                  '    if (!this.active || !this.options?.singleRun) return false;',
                   '    if (!Number.isInteger(count) || count <= 0) return false;',
                   '    if (this.taskId && taskId && Number(this.taskId) !== Number(taskId)) return false;',
                   '    if (this.robFollowUpLeft > 0) return true;',
                   "    this.options = { ...this.options, afterFree: 'coins' };",
                   '    this.robFollowUpLeft = count;',
                   "    if (this.phase === 'home') this.robHomeResume = true;",
-                  "    this.log?.('押镖：大号打劫已结算，本趟 SS 结束后将继续自动押最多 ' + count + ' 次免费铜币 S/A 镖');",
+                  "    this.log?.('押镖：大号打劫已结算，本趟结束后将继续自动押最多 ' + count + ' 次免费铜币 S/A 镖');",
                   '    return true;',
                   '  }',
                   '',
@@ -282,6 +327,7 @@ module.exports = {
                   '    if (!this.active || epoch !== this.epoch) return;',
                   "    this.phase = 'robAlt';",
                   "    const targetGrade = this.options.afterFree === 'rob-alt-s' ? 4 : 5;",
+                  "    const altFollowUp = this.options.robAltAfter === 'coins' ? 'coins' : 'single';",
                   "    this.summary = targetGrade === 4 ? '正在准备打劫已绑定小号（S 镖）' : '正在准备打劫已绑定小号';",
                   '    const { EscortRobAltRunner } = require(\'./escort-rob-alt\');',
                   '    const runner = new EscortRobAltRunner({',
@@ -291,6 +337,7 @@ module.exports = {
                   '      fileLog: ctx.fileLog,',
                   '      uiLog: ctx.uiLog,',
                   '      targetGrade,',
+                  '      altFollowUp,',
                   '      onSummary: text => { if (this.active && epoch === this.epoch) this.summary = text; },',
                   '    });',
                   '    this.robAltRunner = runner;',
@@ -426,15 +473,26 @@ module.exports = {
         hunks: [
           {
             id: 'dp-rob-alt-render',
-            desc: '在押镖选择「打劫已绑定小号」时渲染主题化小号绑定行与候选选择弹窗',
+            desc: '在押镖选择「打劫已绑定小号」时渲染「小号被劫后」分段切换按钮、主题化小号绑定行与候选选择弹窗',
             hint: 'const nextKey=JSON.stringify([items,state?.results',
-            check: t => t.includes('data-rob-alt-bind') && t.includes('openRobAltDialog'),
+            check: t => t.includes('data-rob-alt-bind') && t.includes('openRobAltDialog') && t.includes('data-seg-field'),
             apply: t => {
               let next = replaceOnce(
                 t,
                 'const nextKey=JSON.stringify([items,state?.results,state?.current,disabled,[...expanded]]);',
                 'const nextKey=JSON.stringify([items,state?.results,state?.current,disabled,[...expanded],state?.robAlt||null]);',
                 'dp-rob-alt-key'
+              );
+              next = replaceOnce(
+                next,
+                '     return `<label class="daily-field"><span>${field.label}</span><select ${attributes} data-focus="${key}" aria-label="${task.label} ${field.label}">${field.choices.map(choice=>`<option value="${escape(choice.value)}" ${choice.value===selected?\'selected\':\'\'}>${choice.label}</option>`).join(\'\')}</select></label>`;',
+                [
+                  '     if(field.segmented){',
+                  '      return `<div class="daily-field rob-alt-seg-field"><span>${field.label}</span><div class="rob-alt-seg" role="group" aria-label="${task.label} ${field.label}">${field.choices.map((choice,index)=>`<button type="button" class="rob-alt-seg-btn${choice.value===selected?\' is-active\':\'\'}" data-seg-type="${item.type}" data-seg-field="${field.key}" data-seg-value="${escape(choice.value)}" data-focus="${key}-${index}" aria-pressed="${choice.value===selected}" ${disabled?\'disabled\':\'\'}>${escape(choice.label)}</button>`).join(\'\')}</div></div>`;',
+                  '     }',
+                  '     return `<label class="daily-field"><span>${field.label}</span><select ${attributes} data-focus="${key}" aria-label="${task.label} ${field.label}">${field.choices.map(choice=>`<option value="${escape(choice.value)}" ${choice.value===selected?\'selected\':\'\'}>${choice.label}</option>`).join(\'\')}</select></label>`;',
+                ].join('\n'),
+                'dp-rob-alt-seg-render'
               );
               next = replaceOnce(
                 next,
@@ -448,6 +506,7 @@ module.exports = {
                 next,
                 "   if(button.hasAttribute('data-info'))showInfo(button.dataset.info,button);",
                 [
+                  "   if(button.hasAttribute('data-seg-field')){if(!locked() && state){const cur=state.items.find(it=>it.type===button.dataset.segType)?.options?.[button.dataset.segField];if(cur!==button.dataset.segValue)saveField(button.dataset.segType,button.dataset.segField,button.dataset.segValue);}return;}",
                   "   if(button.hasAttribute('data-rob-alt-bind')){if(!locked())openRobAltDialog(button);return;}",
                   "   if(button.hasAttribute('data-rob-alt-unbind')){if(!locked())command('unbindRobAlt',{});return;}",
                   "   if(button.hasAttribute('data-info'))showInfo(button.dataset.info,button);",
