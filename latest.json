@@ -1,10 +1,10 @@
 {
-  "version": "2.5.15",
-  "pubDate": "2026-12-31T07:23:41Z",
-  "notes": "黑市新增「自动购买解印符」，默认关闭。可与藏宝图分别勾选，只用铜币购买，按角色保存设置。原有体力药水和藏宝图设置保留。",
-  "size": 178176,
-  "sha256": "15fa213c141fdf2bb22626eee356937853ee9df61fbb9867e2671bd7354ea1df",
-  "signature": "Qz4h/EdevifXe7atb3KQfti7WUH+dFOVhmeHxL22mzxQmbwYyXilSqn61CpASEsqtMKROuxNMTAxCVRuwVLRaJ/tD9LZ+zRxSXyvsubfOZwlcKzaVTYUTHOiYKCYDtL1adhiqLJjVJAmICBdBone5HZxlm6kEWbm6Fo4wCQvKUPnNVK6LK3ZvITYxfot7cmcCqwuhsLXUG+zBrN7aNcUTHOmFpTYT993EyQ0zn2K8efj6Zs6h/r4hYABsD4/lAHeUEu3tlC+6D/8UVsiYIemRI+oMOo21petnR2ONfh0kDtA3UaPi6F7H2LpuqcrUB+Q+zGEGmqSfcbO5coetVzDIA==",
-  "url": "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/download/v2.5.15/EasyLauncher-.exe",
-  "page": "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/tag/v2.5.15"
+    "version":  "2.5.16",
+    "pubDate":  "2027-01-02T03:30:50Z",
+    "notes":  "优化「押镖联动」体验：在免费 SS 联动模式下，配合完成后关联账号跑完本趟将自动继续完成剩余 2 次免费铜币镖（优先 S 镖，免费刷新用完仍无 S 时自动接免费 A 镖，不消耗额外免费 SS 次数，也不花费元宝刷新）；若联动中途未完成则不额外续跑。",
+    "size":  177664,
+    "sha256":  "17b427d886321f9ab92238505a36601357e50f1ebc57c5668821e6efd72926e6",
+    "signature":  "n/bJK2ftIdHMJ/Xgn3hOnyBz3g2lTQ61MWLqVauycE23Hpi0vIQo3D9ACxBQcQ0pGAdPWHC7l5PPyMUNqXurZGxem4L0QOkosVs2rdbZyeBJ8rVDJYCy8KccH7pamVxu5HB6UPize2VQtpLjBt9M20BiiHMi1H0Eu7szR5FeFXHu2tK6uVaSqXzYQOKxVOVpbltg5kvuLQR1jINaI7z0Pow8nJdlUYUkKX+csUseUuUP6Vrt3B8496UigDwveLtUPP91PatX1wYeUr6QO5d2TKoJwlsbvKhHGJcMqGFzFf7Ux5OghmFPdD/7RDnLPCx39FSvdebZCN/tqZ0EQ5yZLw==",
+    "url":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/download/v2.5.16/EasyLauncher-.exe",
+    "page":  "https://github.com/xiahezaixiamen/easylauncher-patches-public/releases/tag/v2.5.16"
 }

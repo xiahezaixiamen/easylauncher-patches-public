@@ -5,7 +5,7 @@ const path = require('path');
 module.exports = {
   id: 'escort-rob-alt',
   name: '押镖联动打劫小号',
-  desc: '联动小号押 SS/S 镖并免费打劫',
+  desc: '联动小号劫镖，劫 SS 后自动续押 S',
   markerFile: 'src/main/escort-rob-alt.js',
   shared: [],
   files: [
@@ -110,11 +110,11 @@ module.exports = {
             id: 'dt-escort-rob-alt-desc',
             desc: '在押镖任务说明末尾追加「打劫已绑定小号」行为与安全说明',
             hint: "type:'escort'",
-            check: t => /\{type:'escort'[^\n]*?选择「打劫已绑定小号」时/.test(t),
+            check: t => /\{type:'escort'[^\n]*?选择「打劫已绑定小号」时[^\n]*?免费铜币 S 镖/.test(t),
             apply: t => replaceRegexOnce(
               t,
               /(\{type:'escort'[^\n]*?description:'(?:\\.|[^'\\])*)(')/,
-              (_m, head, quote) => head + '\\n\\n选择「打劫已绑定小号」时，需先从已登录的其他组织标签绑定小号。大号完成免费 SS 后，按所选品质自动拉起在线小号普通接 1 次免费 SS 镖或 S 镖（不切编队、不耗徽章），每 1.5 秒刷新匹配并仅发起 1 次免费劫掠（无可用免费次数或需扣元宝/情报书时直接终止）。' + quote,
+              (_m, head, quote) => head + '\\n\\n选择「打劫已绑定小号」时，需先从已登录的其他组织标签绑定小号。大号完成免费 SS 后，按所选品质自动拉起在线小号普通接 1 次免费 SS 镖或 S 镖（不切编队、不耗徽章），每 1.5 秒刷新匹配并仅发起 1 次免费劫掠（无可用免费次数或需扣元宝/情报书时直接终止）。在「仅免费 SS」模式下，大号打劫成功结算后，小号跑完本趟 SS 将自动继续押最多 2 次免费铜币 S 镖（免费刷新用完仍无 S 时退回免费 A 镖，不消耗小号其余免费 SS 次数，也不花费元宝刷新）。' + quote,
               'dt-escort-rob-alt-desc'
             ),
           },
@@ -137,15 +137,75 @@ module.exports = {
           },
           {
             id: 'escort-rob-alt-phase',
-            desc: '支持 singleRun（小号仅接 1 次免费 SS 或 S 镖）并在免费 SS 用完后进入打劫已绑定小号联动阶段',
+            desc: '支持 singleRun（小号接 1 次免费 SS/S 镖，SS 被劫成功后自动续押最多 2 次免费铜币 S/A 镖）并在免费 SS 用完后进入打劫已绑定小号联动阶段',
             hint: "this.options.afterFree === 'stop'",
-            check: t => t.includes("this.options.afterFree === 'rob-alt-s'") && t.includes('this.robAltRunner') && t.includes('this.options.singleRunGrade === 4'),
+            check: t => t.includes("this.options.afterFree === 'rob-alt-s'") && t.includes('this.robAltRunner') && t.includes('this.options.singleRunGrade === 4') && t.includes('enableRobFollowUpCoins'),
             apply: t => {
               let next = replaceOnce(
                 t,
+                [
+                  "      if (this.phase === 'home') {",
+                  '        if (state.village && state.walkable) return await this.stop(COMPLETED);',
+                  "        if (state.command === 'failed') return await this.stop('返回木叶村失败，已停止');",
+                  '        return this.schedule();',
+                  '      }',
+                ].join('\n'),
+                [
+                  "      if (this.phase === 'home') {",
+                  '        if (state.village && state.walkable) {',
+                  '          if (this.robHomeResume && this.robFollowUpLeft > 0) {',
+                  '            this.robHomeResume = false;',
+                  '            this.robFollowUpActive = true;',
+                  "            return await this.request('list', 'afterReward', '大号打劫已结算，正在核对剩余押镖次数', epoch);",
+                  '          }',
+                  '          return await this.stop(COMPLETED);',
+                  '        }',
+                  "        if (state.command === 'failed') return await this.stop('返回木叶村失败，已停止');",
+                  '        return this.schedule();',
+                  '      }',
+                ].join('\n'),
+                'escort-rob-alt-home-resume'
+              );
+              next = replaceOnce(
+                next,
+                [
+                  '          if (this.battleSeen && state.walkable && (!current || current.state === FAILED)) {',
+                  '            this.taskId = 0;',
+                  "            return await this.request('list', 'afterBattle', '本趟押镖已结束，正在核对剩余次数', epoch);",
+                  '          }',
+                ].join('\n'),
+                [
+                  '          if (this.battleSeen && state.walkable && (!current || current.state === FAILED)) {',
+                  '            if (this.robFollowUpActive && this.robFollowUpLeft > 0) this.robFollowUpLeft--;',
+                  '            else if (this.options?.singleRun) this.robPrimaryDone = true;',
+                  '            this.taskId = 0;',
+                  "            return await this.request('list', 'afterBattle', '本趟押镖已结束，正在核对剩余次数', epoch);",
+                  '          }',
+                ].join('\n'),
+                'escort-rob-alt-battle-fail-count'
+              );
+              next = replaceOnce(
+                next,
+                [
+                  '        this.completed++;',
+                  '        this.taskId = 0;',
+                  "        return await this.request('list', 'afterReward', '正在核对剩余押镖次数', epoch);",
+                ].join('\n'),
+                [
+                  '        this.completed++;',
+                  '        if (this.robFollowUpActive && this.robFollowUpLeft > 0) this.robFollowUpLeft--;',
+                  '        else if (this.options?.singleRun) this.robPrimaryDone = true;',
+                  '        this.taskId = 0;',
+                  "        return await this.request('list', 'afterReward', '正在核对剩余押镖次数', epoch);",
+                ].join('\n'),
+                'escort-rob-alt-reward-count'
+              );
+              next = replaceOnce(
+                next,
                 "      if (state.remaining <= 0 || (state.free <= 0 && this.options.afterFree === 'stop')) return await this.finish(state, epoch);",
                 [
-                  '      if (this.options?.singleRun && this.completed >= 1) return await this.finish(state, epoch);',
+                  '      if (this.options?.singleRun && (this.robPrimaryDone || this.completed >= 1) && this.robFollowUpLeft <= 0) return await this.finish(state, epoch);',
+                  '      if (this.robFollowUpLeft > 0 && (this.robPrimaryDone || this.completed >= 1)) this.robFollowUpActive = true;',
                   "      if (state.free <= 0 && (this.options.afterFree === 'rob-alt' || this.options.afterFree === 'rob-alt-s') && !this.robAltDone) {",
                   '        return await this.startRobAlt(state, epoch);',
                   '      }',
@@ -168,19 +228,53 @@ module.exports = {
                   '        this.taskId = sTask.id;',
                   "        return await this.request('receive', 'receive', '正在接取「' + sTask.name + '」', epoch);",
                   '      }',
+                  '      if (this.robFollowUpActive) {',
+                  '        const copper = grade => available.find(task => task.grade === grade && task.cost === 0 && task.money > 0);',
+                  '        const preferred = copper(4);',
+                  '        if (!preferred && state.refreshes > 0) {',
+                  '          this.refreshesBefore = state.refreshes;',
+                  "          return await this.request('refresh', 'refresh', '正在免费刷新押镖任务', epoch);",
+                  '        }',
+                  '        const task = preferred || copper(3);',
+                  "        if (!task) return await this.stop('没有可接取的免费铜币押镖');",
+                  '        this.taskId = task.id;',
+                  "        return await this.request('receive', 'receive', '正在接取「' + task.name + '」', epoch);",
+                  '      }',
                 ].join('\n'),
                 'escort-rob-alt-single-run-s'
               );
               next = replaceOnce(
                 next,
                 '    this.completed = 0;\n    this.remaining = undefined;',
-                '    this.completed = 0;\n    this.remaining = undefined;\n    this.robAltDone = false;\n    this.robAltRunner = null;',
+                [
+                  '    this.completed = 0;',
+                  '    this.remaining = undefined;',
+                  '    this.robAltDone = false;',
+                  '    this.robAltRunner = null;',
+                  '    this.robFollowUpLeft = Number.isInteger(options.followUpCopperRuns) && options.followUpCopperRuns > 0 ? options.followUpCopperRuns : 0;',
+                  '    this.robFollowUpActive = this.robFollowUpLeft > 0;',
+                  '    this.robPrimaryDone = false;',
+                  '    this.robHomeResume = false;',
+                  "    if (this.robFollowUpActive) this.log?.('押镖：大号打劫已结算，开始自动押最多 ' + this.robFollowUpLeft + ' 次免费铜币 S/A 镖');",
+                ].join('\n'),
                 'escort-rob-alt-reset'
               );
               next = replaceOnce(
                 next,
                 '  async stop(reason) {',
                 [
+                  '  enableRobFollowUpCoins(taskId, count = 2) {',
+                  '    if (!this.active || !this.options?.singleRun || this.options.singleRunGrade === 4) return false;',
+                  '    if (!Number.isInteger(count) || count <= 0) return false;',
+                  '    if (this.taskId && taskId && Number(this.taskId) !== Number(taskId)) return false;',
+                  '    if (this.robFollowUpLeft > 0) return true;',
+                  "    this.options = { ...this.options, afterFree: 'coins' };",
+                  '    this.robFollowUpLeft = count;',
+                  "    if (this.phase === 'home') this.robHomeResume = true;",
+                  "    this.log?.('押镖：大号打劫已结算，本趟 SS 结束后将继续自动押最多 ' + count + ' 次免费铜币 S/A 镖');",
+                  '    return true;',
+                  '  }',
+                  '',
                   '  async startRobAlt(state, epoch) {',
                   '    const ctx = this.robAltContext;',
                   '    if (!ctx) return await this.stop(\'打劫联动上下文未初始化，已停止\');',
@@ -221,6 +315,9 @@ module.exports = {
                   '  }',
                   '',
                   '  async stop(reason) {',
+                  '    this.robFollowUpLeft = 0;',
+                  '    this.robFollowUpActive = false;',
+                  '    this.robHomeResume = false;',
                   '    if (this.robAltRunner) {',
                   '      const r = this.robAltRunner;',
                   '      this.robAltRunner = null;',
